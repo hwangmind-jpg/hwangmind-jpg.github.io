@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f1fb">
+<title>공부 타이머</title>
+<style>
+  :root{
+    --bg:#f3f1fb; --card:#ffffff; --card-2:#f1eefb; --line:#e4dff4; --line-strong:#c9c1e8;
+    --text:#1d1b33; --text-2:#4b4866; --text-3:#5f5b7a;
+    --danger:#c6283a; --danger-weak:#fdecec; --danger-ink:#a81c25;
+    --ok:#0a7a52; --ok-weak:#e3f6ee;
+    --accent:#4338ca; --accent-strong:#2f2a86; --accent-weak:#e9e5fb; --on-accent:#ffffff;
+    --accent-2:#7c6cf2; --ring-from:#4338ca; --ring-to:#a78bfa; --ring-track:#e3ddf7; --btn-from:#4338ca; --btn-to:#5b4ede;
+    --coral:#e0553f; --coral-ink:#a83422; --coral-weak:#fdeae5;
+    --shadow:0 1px 2px rgba(37,28,89,.05), 0 14px 30px rgba(37,28,89,.07);
+    --sheet-shadow:0 -12px 40px rgba(20,14,50,.22);
+    color-scheme: light dark;
+  }
+  html[data-theme="focus"]{
+    --bg:#eef5f0; --card-2:#e9f2ec; --line:#dbe9df; --line-strong:#b9d2c2;
+    --accent:#166534; --accent-strong:#0f4a26; --accent-weak:#dcf2e3; --on-accent:#ffffff;
+    --accent-2:#22a06b; --ring-from:#166534; --ring-to:#4ecb8d; --ring-track:#d8ebde; --btn-from:#166534; --btn-to:#1f7a49;
+    --coral:#cf5236; --coral-ink:#9e3521; --coral-weak:#fbe8e1;
+    --shadow:0 1px 2px rgba(16,64,40,.05), 0 14px 30px rgba(16,64,40,.07);
+  }
+  html[data-theme="sunset"]{
+    --bg:#fdf3ec; --card-2:#fbece2; --line:#f3dfd1; --line-strong:#e6c3ac;
+    --accent:#c2410c; --accent-strong:#8f2f08; --accent-weak:#fde5d6; --on-accent:#ffffff;
+    --accent-2:#f0774a; --ring-from:#c2410c; --ring-to:#fb9a6e; --ring-track:#f6dfd0; --btn-from:#b93b0b; --btn-to:#c2410c;
+    --coral:#c2410c; --coral-ink:#8f2f08; --coral-weak:#fde5d6;
+    --shadow:0 1px 2px rgba(120,54,18,.06), 0 14px 30px rgba(120,54,18,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d0e1c; --card:#181a2c; --card-2:#22253c; --line:#2c3050; --line-strong:#3d4270; --text:#f3f2fb; --text-2:#c2c3da; --text-3:#a3a5c4; --danger:#ff8a95; --danger-weak:#3a1f2a; --danger-ink:#ffa8b0; --ok:#4ade9b; --ok-weak:#143227;
+      --accent:#a5b4fc; --accent-strong:#c7d2fe; --accent-weak:#24264d; --on-accent:#10102a; --accent-2:#8b7cf6; --ring-from:#818cf8; --ring-to:#c4b5fd; --ring-track:#2a2d52; --btn-from:#a5b4fc; --btn-to:#8b9cf8;
+      --coral:#ff8f7a; --coral-ink:#ffb4a5; --coral-weak:#3a201c; --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55); }
+    html[data-theme="focus"]{
+      --bg:#0b1511; --card:#14201a; --card-2:#1b2b23; --line:#263a30; --line-strong:#355244;
+      --accent:#4ade9b; --accent-strong:#86efac; --accent-weak:#153327; --on-accent:#06251a;
+      --accent-2:#34d399; --ring-from:#34d399; --ring-to:#86efac; --ring-track:#1d372c; --btn-from:#4ade9b; --btn-to:#34d399;
+      --coral:#ff9786; --coral-ink:#ffb4a8; --coral-weak:#3a211b;
+    }
+    html[data-theme="sunset"]{
+      --bg:#1a1210; --card:#241915; --card-2:#2f211b; --line:#402d25; --line-strong:#5a4033;
+      --accent:#fd8a5c; --accent-strong:#ffb08f; --accent-weak:#3d2318; --on-accent:#2a1006;
+      --accent-2:#fb923c; --ring-from:#f97316; --ring-to:#fbbf24; --ring-track:#3a2a22; --btn-from:#fd8a5c; --btn-to:#fb923c;
+      --coral:#fd8a5c; --coral-ink:#ffb08f; --coral-weak:#3d2318;
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere; min-height:100vh;
+    transition:background-color .3s ease;
+  }
+  button, input{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 20px calc(36px + env(safe-area-inset-bottom)); }
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(8px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,var(--ring-from),var(--ring-to)); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 6px 14px rgba(67,56,202,.22); }
+  .brand-name{ font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; }
+  .icon-btn{ min-height:44px; min-width:44px; padding:0 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.88rem; font-weight:700; display:inline-flex; align-items:center; gap:6px; box-shadow:var(--shadow); }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .hero{ padding:8px 2px 2px; }
+  .today-badge{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px 6px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:.82rem; font-weight:700; color:var(--text-2); box-shadow:var(--shadow); margin-bottom:10px; }
+  .today-badge svg{ color:var(--coral); }
+  .today-badge b{ color:var(--accent-strong); font-weight:800; font-variant-numeric:tabular-nums; }
+  .hero-title{ margin:0; font-size:1.52rem; font-weight:800; line-height:1.32; letter-spacing:-0.03em; }
+  .hero-title .accent{ color:var(--accent); }
+  .hero-sub{ margin:8px 0 0; font-size:.94rem; color:var(--text-2); }
+
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .stat-card{ background:var(--card); border-radius:20px; padding:14px 14px 14px 14px; box-shadow:var(--shadow); display:flex; align-items:center; gap:10px; border:1px solid var(--line); }
+  .stat-ico{ flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:var(--accent-weak); color:var(--accent-strong); display:flex; align-items:center; justify-content:center; }
+  .stat-card.coral .stat-ico{ background:var(--coral-weak); color:var(--coral-ink); }
+  .stat-body{ min-width:0; }
+  .stat-label{ font-size:.8rem; color:var(--text-2); font-weight:700; white-space:nowrap; }
+  .stat-value{ margin-top:1px; font-size:1.55rem; font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .stat-value small{ font-size:.86rem; font-weight:700; color:var(--text-2); margin-left:2px; }
+
+  .card{ background:var(--card); border-radius:26px; padding:20px; margin-top:12px; box-shadow:var(--shadow); border:1px solid var(--line); }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .card-title{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; display:flex; align-items:center; gap:8px; }
+  .card-title svg{ color:var(--accent); }
+  .pill{ font-size:.8rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:6px 11px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .timer-card{ padding-top:16px; }
+  .seg{ display:flex; background:var(--card-2); border-radius:999px; padding:4px; gap:4px; border:1px solid var(--line); }
+  .seg-btn{ flex:1 1 0; min-height:44px; border:0; background:transparent; border-radius:999px; font-size:.96rem; font-weight:800; color:var(--text-2); display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:background .2s, color .2s; }
+  .seg-btn.active{ background:var(--accent); color:var(--on-accent); box-shadow:0 6px 14px rgba(40,30,120,.22); }
+
+  .ring-wrap{ position:relative; width:248px; height:248px; margin:16px auto 4px; }
+  .ring{ width:100%; height:100%; display:block; }
+  .ring-ticks{ fill:none; stroke:var(--line-strong); stroke-width:7; stroke-dasharray:1.8 10.7; opacity:.7; }
+  .ring-bg{ fill:none; stroke:var(--ring-track); stroke-width:16; }
+  .ring-fg{ fill:none; stroke:url(#ringGrad); stroke-width:16; stroke-linecap:round; transition:stroke-dashoffset .25s linear; }
+  .ring-glow{ fill:none; stroke:url(#ringGrad); stroke-width:16; opacity:.14; filter:blur(5px); }
+  .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 31px; }
+  .ring-mode{ font-size:.82rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:4px 11px; border-radius:999px; }
+  .ring-time{ font-size:3.15rem; font-weight:800; letter-spacing:-0.03em; line-height:1.12; font-variant-numeric:tabular-nums; margin-top:6px; }
+  .ring-hint{ font-size:.8rem; color:var(--text-3); margin-top:2px; line-height:1.4; }
+
+  .presets{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .preset{ min-height:44px; padding:0 18px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--card); font-size:.92rem; font-weight:800; color:var(--text-2); transition:background .15s, border-color .15s, color .15s; }
+  .preset.active{ background:var(--accent-weak); border-color:var(--accent); color:var(--accent-strong); }
+
+  .timer-actions{ display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:14px; }
+  .btn{ min-height:48px; border-radius:16px; border:0; font-weight:800; font-size:1.02rem; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s ease, background .15s; }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background-color:var(--accent); background-image:linear-gradient(135deg,var(--btn-from),var(--btn-to)); color:var(--on-accent); box-shadow:0 8px 18px rgba(45,34,140,.24); }
+  html[data-theme="focus"] .btn-primary{ box-shadow:0 8px 18px rgba(15,74,38,.24); }
+  html[data-theme="sunset"] .btn-primary{ box-shadow:0 8px 18px rgba(143,47,8,.24); }
+  .btn-primary:disabled{ opacity:.45; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-lg{ min-height:54px; font-size:1.06rem; }
+  .btn-block{ display:block; width:100%; margin-top:10px; }
+  .btn-add{ flex:0 0 auto; min-width:74px; padding:0 14px; }
+  .btn-start .ico-pause{ display:none; }
+  .btn-start[aria-pressed="true"] .ico-pause{ display:inline-flex; }
+  .btn-start[aria-pressed="true"] .ico-play{ display:none; }
+
+  .routine-list{ list-style:none; margin:0; padding:0; }
+  .routine-item{ display:flex; align-items:center; gap:4px; border-bottom:1px solid var(--line); }
+  .routine-item:last-child{ border-bottom:0; }
+  .routine-check{ flex:0 0 auto; width:44px; height:44px; border:0; background:transparent; display:flex; align-items:center; justify-content:center; padding:0; }
+  .routine-check .box{ width:26px; height:26px; border-radius:50%; border:2px solid var(--line-strong); display:flex; align-items:center; justify-content:center; color:transparent; background:var(--card); transition:background .18s, border-color .18s, transform .12s; }
+  .routine-check:active .box{ transform:scale(.9); }
+  .routine-check[aria-checked="true"] .box{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); animation:pop .28s ease; }
+  .routine-check[aria-checked="true"] .box svg path{ stroke-dasharray:22; stroke-dashoffset:0; }
+  @keyframes pop{ 0%{ transform:scale(.72); } 60%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+  .routine-text{ flex:1 1 auto; min-width:0; font-size:.98rem; font-weight:600; overflow-wrap:anywhere; word-break:break-word; padding:10px 0;
+    background-image:linear-gradient(currentColor, currentColor); background-repeat:no-repeat; background-position:0 56%; background-size:0% 1.5px; transition:background-size .22s ease, color .2s; }
+  .routine-item.done .routine-text{ color:var(--text-3); background-size:100% 1.5px; }
+  .routine-del{ flex:0 0 auto; width:44px; height:44px; border:0; background:transparent; color:var(--text-3); display:flex; align-items:center; justify-content:center; border-radius:12px; }
+  .routine-del:active{ background:var(--card-2); }
+  .empty{ margin:6px 0 10px; color:var(--text-3); font-size:.9rem; text-align:center; line-height:1.55; }
+  .add-row{ display:flex; gap:8px; margin-top:12px; }
+  .input{ flex:1 1 auto; min-width:0; min-height:48px; border-radius:14px; border:1.5px solid var(--line-strong); background:var(--card); padding:0 14px; font-size:16px; color:var(--text); }
+  .input::placeholder{ color:var(--text-3); }
+  .input:focus{ outline:2px solid var(--accent); outline-offset:-2px; border-color:var(--accent); }
+
+  .ad-slot{ margin-top:16px; border:1.5px dashed var(--line-strong); border-radius:20px; padding:14px 16px; background:var(--card); }
+  .ad-slot-tag{ display:inline-block; font-size:.78rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:4px 9px; border-radius:8px; line-height:1.4; }
+  .ad-slot-body{ margin-top:10px; min-height:56px; border-radius:12px; background:var(--card-2); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-2); font-size:.92rem; text-align:center; padding:8px 10px; }
+  .ad-slot-note{ margin-top:8px; font-size:.8rem; color:var(--text-3); line-height:1.45; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.82rem; color:var(--text-2); line-height:1.55; }
+
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(15,12,40,.55); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:28px 28px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.15rem; font-weight:800; letter-spacing:-0.02em; }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+
+  .theme-grid{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .theme-opt{ display:flex; align-items:center; gap:12px; min-height:62px; border-radius:18px; border:1.5px solid var(--line); background:var(--card); padding:10px 12px; text-align:left; }
+  .theme-opt:active{ transform:scale(.985); }
+  .theme-opt.active{ border-color:var(--accent); background:var(--accent-weak); }
+  .theme-swatches{ display:flex; gap:4px; flex:0 0 auto; }
+  .theme-swatch{ width:20px; height:20px; border-radius:50%; border:1px solid rgba(120,130,140,.35); }
+  .theme-meta{ flex:1 1 auto; min-width:0; }
+  .theme-name{ font-size:.98rem; font-weight:800; }
+  .theme-desc{ font-size:.82rem; color:var(--text-3); }
+  .theme-state{ font-size:.8rem; font-weight:800; color:var(--text-2); white-space:nowrap; }
+  .theme-opt.active .theme-desc{ color:var(--text-2); }
+
+  .text-btn{ display:block; width:100%; min-height:44px; border:0; background:transparent; font-size:.88rem; font-weight:700; color:var(--text-2); margin-top:6px; text-decoration:underline; text-underline-offset:3px; }
+  .text-btn.danger{ color:var(--danger-ink); }
+
+  .ad-badge{ display:inline-block; font-size:.78rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:5px 9px; border-radius:8px; margin-bottom:10px; line-height:1.4; }
+  .ad-stub{ margin:6px 0 14px; border-radius:16px; background:var(--card-2); padding:16px; text-align:center; border:1px solid var(--line); }
+  .ad-stub-label{ font-weight:800; font-size:.95rem; }
+  .ad-progress{ height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin:12px 0 8px; }
+  .ad-progress-bar{ height:100%; width:0%; background:linear-gradient(90deg,var(--ring-from),var(--accent-2)); border-radius:999px; }
+  .ad-stub-time{ font-size:.82rem; color:var(--text-3); }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#1d1b33; color:#ffffff; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width: 339px){
+    .ring-wrap{ width:228px; height:228px; }
+    .ring-time{ font-size:2.9rem; }
+    .stat-card{ padding:12px 10px; gap:8px; }
+    .stat-ico{ width:32px; height:32px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.6 1.6"></path><path d="M9 2h6"></path></svg>
+      </span>
+      <span class="brand-name">공부 타이머</span>
+    </div>
+    <button class="icon-btn" id="btnSettings" data-testid="btn-settings" type="button" aria-label="테마와 설정 열기">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.54V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.54 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.57 15a1.7 1.7 0 0 0-1.54-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.57a1.7 1.7 0 0 0 1-1.54V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.54 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.6.66 1.04 1.28 1.04H21a2 2 0 1 1 0 4h-.09c-.62 0-1.14.44-1.28 1.04z"></path></svg>
+      테마·설정
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="today-badge" aria-label="오늘 집중 배지">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3-1.5 4.6-2.7 6.1C8 9.6 7.3 11 7.3 12.8A6.7 6.7 0 0 0 14 19.5a6.8 6.8 0 0 0 6.8-6.8c0-3.5-2.2-5.6-3.6-7.2-.5 1.2-1.3 2-2.2 2.3.3-2.2-.6-4.4-3-5.8z"></path></svg>
+      <span>오늘 집중 <b id="todayBadge" data-testid="today-badge">0</b>회</span>
+    </div>
+    <h1 class="hero-title">오늘도 <span class="accent">10분</span>만,<br>집중해 볼까요?</h1>
+    <p class="hero-sub" id="todaySummary" data-testid="today-summary">오늘 완료한 집중 세션이 아직 없어요</p>
+  </section>
+
+  <section class="stats" aria-label="오늘의 기록">
+    <div class="stat-card">
+      <span class="stat-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.4l2.7 2.7L16.2 9.4"></path></svg>
+      </span>
+      <div class="stat-body">
+        <div class="stat-label">오늘 완료 세션</div>
+        <div class="stat-value"><span id="statSessions" data-testid="stat-sessions">0</span><small>회</small></div>
+      </div>
+    </div>
+    <div class="stat-card coral">
+      <span class="stat-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 2.2 4.5 4.9 4.5 7.8a4.5 4.5 0 0 1-9 0c0-1.2.4-2.3 1-3.3.8.6 1.5 1 2.1 1.2-.2-2 .2-4 1.4-5.7z"></path><path d="M8.2 17.5c1 1.2 2.3 1.8 3.8 1.8s2.8-.6 3.8-1.8"></path></svg>
+      </span>
+      <div class="stat-body">
+        <div class="stat-label">연속 집중 일수</div>
+        <div class="stat-value"><span id="statStreak" data-testid="stat-streak">0</span><small>일</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card timer-card" aria-label="공부 타이머">
+    <div class="seg" role="tablist" aria-label="집중·휴식 모드 선택">
+      <button class="seg-btn active" id="tabFocus" data-testid="tab-focus" type="button" role="tab" aria-selected="true">집중</button>
+      <button class="seg-btn" id="tabBreak" data-testid="tab-break" type="button" role="tab" aria-selected="false">휴식</button>
+    </div>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ringGrad" x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="var(--ring-from)"></stop>
+            <stop offset="100%" stop-color="var(--ring-to)"></stop>
+          </linearGradient>
+        </defs>
+        <circle class="ring-ticks" cx="120" cy="120" r="118"></circle>
+        <circle class="ring-glow" id="ringGlow" cx="120" cy="120" r="100"></circle>
+        <circle class="ring-bg" cx="120" cy="120" r="100"></circle>
+        <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="100"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-mode" id="ringMode" data-testid="ring-mode">집중 25분</div>
+        <div class="ring-time" id="timeText" data-testid="time-text" role="timer" aria-live="off">25:00</div>
+        <div class="ring-hint" id="ringHint" data-testid="ring-hint">준비되면 시작을 눌러요</div>
+      </div>
+    </div>
+
+    <div class="presets" id="presetRow" data-testid="preset-row" role="group" aria-label="시간 프리셋"></div>
+
+    <div class="timer-actions">
+      <button class="btn btn-primary btn-lg btn-start" id="btnStart" data-testid="btn-start" type="button" aria-pressed="false"><span class="ico-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13l11-6.5z"></path></svg></span><span class="ico-pause" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"></rect><rect x="13.5" y="5" width="4" height="14" rx="1.2"></rect></svg></span><span id="startLabel">시작</span></button>
+      <button class="btn btn-ghost" id="btnReset" data-testid="btn-reset" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2.3 7"></path><path d="M4 4.5V10h5.5"></path></svg>리셋</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="오늘의 루틴">
+    <div class="card-head">
+      <h2 class="card-title">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11"></path><path d="M9 12h11"></path><path d="M9 18h11"></path><path d="M4 6.2l1.4 1.4L7.8 5"></path><path d="M4 12.2l1.4 1.4L7.8 11"></path><path d="M4 18.2l1.4 1.4L7.8 17"></path></svg>
+        오늘의 루틴
+      </h2>
+      <span class="pill" id="routineCount" data-testid="routine-count">0/0 완료</span>
+    </div>
+    <ul class="routine-list" id="routineList" data-testid="routine-list"></ul>
+    <p class="empty" id="routineEmpty" data-testid="routine-empty">아직 오늘의 루틴이 없어요.<br>10분 동안 할 일을 하나 적어 보세요.</p>
+    <form class="add-row" id="routineForm" autocomplete="off">
+      <input class="input" id="routineInput" data-testid="routine-input" type="text" maxlength="40" placeholder="예) 수학 오답 3문제 풀기" aria-label="새 루틴 입력">
+      <button class="btn btn-primary btn-add" id="btnAddRoutine" data-testid="btn-add-routine" type="submit" disabled>추가</button>
+    </form>
+  </section>
+
+  <!-- 배너 광고 슬롯 미리보기: 실제 연동 시 아래 div를 비운 뒤 TossAds.initialize() 후 TossAds.attachBanner(adGroupId, '#bannerSlotBody', {theme:'auto', tone:'blackAndWhite', variant:'card'}) 로 부착합니다. -->
+  <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
+    <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 화면 하단)</div>
+    <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 타이머와 루틴은 그대로 동작해요.</div>
+  </section>
+
+  <p class="disclaimer">이 앱은 공부·생활 기록을 돕는 참고용 타이머예요. 입력한 내용은 이 기기에만 저장되며, 집중 시간이나 성적을 보장하지 않아요.</p>
+</div>
+
+<!-- 테마·설정 시트 -->
+<div class="modal-backdrop" id="settingsModal" data-testid="settings-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="settingsTitle">테마 고르기</h2>
+    <p class="sheet-sub">집중할 때 눈에 편한 색을 골라 보세요. 기본 테마는 무료이고, 나머지 두 가지는 리워드 광고를 끝까지 보면 열려요.</p>
+    <div class="theme-grid" id="themeGrid" data-testid="theme-grid"></div>
+    <button class="btn btn-ghost btn-block" id="btnCloseSettings" data-testid="btn-close-settings" type="button">닫기</button>
+    <button class="text-btn danger" id="btnResetData" data-testid="btn-reset-data" type="button">타이머 기록·루틴 전체 초기화</button>
+  </div>
+</div>
+
+<!-- 리워드 광고 슬롯 미리보기 시트 : 실제 연동 위치 = loadFullScreenAd → showFullScreenAd, onEvent(userEarnedReward)에서만 잠금 해제 -->
+<div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+    <div class="sheet-handle"></div>
+    <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <h2 class="sheet-title" id="adTitle">리워드 광고로 테마 열기</h2>
+    <p class="sheet-sub" id="adDesc">광고를 끝까지 보면 선택한 테마가 잠금 해제돼요. 실제 앱에서는 리워드 광고의 userEarnedReward 이벤트가 왔을 때만 해제되도록 연동해요.</p>
+    <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
+      <div class="ad-stub-label">광고 재생 중… (미리보기)</div>
+      <div class="ad-progress"><div class="ad-progress-bar" id="adProgressBar"></div></div>
+      <div class="ad-stub-time">잠시만 기다려 주세요</div>
+    </div>
+    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">광고 보고 잠금 해제 (미리보기)</button>
+    <button class="btn btn-ghost btn-block" id="btnCloseAd" data-testid="btn-close-ad" type="button">닫기</button>
+  </div>
+</div>
+
+<!-- 초기화 확인 시트 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">모든 기록을 지울까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">오늘의 루틴, 완료 세션, 연속 일수, 열어 둔 테마가 모두 사라지고 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-ghost btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.pomodoro.v1';
+  var FOCUS_PRESETS = [10, 25, 50];
+  var BREAK_PRESETS = [5, 10, 15];
+  var THEMES = [
+    { id: 'classic', name: '딥 인디고', desc: '차분한 인디고 & 라벤더', swatches: ['#4338ca', '#a78bfa', '#1d1b33'], free: true },
+    { id: 'focus', name: '포커스 그린', desc: '눈이 편한 포레스트 그린', swatches: ['#166534', '#4ecb8d', '#12241a'], free: false },
+    { id: 'sunset', name: '선셋 코랄', desc: '따뜻한 코랄', swatches: ['#c2410c', '#fb9a6e', '#2a1a12'], free: false }
+  ];
+  var AD_PREVIEW_MS = 1800;
+  var RING_R = 100;
+  var RING_C = 2 * Math.PI * RING_R;
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return dateStr(d); }
+  function daysAgoStr(n) { var d = new Date(); d.setDate(d.getDate() - n); return dateStr(d); }
+  function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function defaultState() {
+    return {
+      theme: 'classic',
+      unlockedThemes: ['classic'],
+      mode: 'focus',
+      focusPreset: 25,
+      breakPreset: 5,
+      routines: [],
+      routinesDate: todayStr(),
+      stats: { streak: 0, lastFocusDate: null, byDate: {} }
+    };
+  }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return base;
+      var s = base;
+      if (parsed.theme === 'classic' || parsed.theme === 'focus' || parsed.theme === 'sunset') s.theme = parsed.theme;
+      if (Array.isArray(parsed.unlockedThemes)) {
+        s.unlockedThemes = ['classic'];
+        parsed.unlockedThemes.forEach(function (t) {
+          if ((t === 'focus' || t === 'sunset') && s.unlockedThemes.indexOf(t) === -1) s.unlockedThemes.push(t);
+        });
+      }
+      if (s.unlockedThemes.indexOf(s.theme) === -1) s.theme = 'classic';
+      if (parsed.mode === 'focus' || parsed.mode === 'break') s.mode = parsed.mode;
+      if (typeof parsed.focusPreset === 'number' && FOCUS_PRESETS.indexOf(parsed.focusPreset) !== -1) s.focusPreset = parsed.focusPreset;
+      if (typeof parsed.breakPreset === 'number' && BREAK_PRESETS.indexOf(parsed.breakPreset) !== -1) s.breakPreset = parsed.breakPreset;
+      if (Array.isArray(parsed.routines)) {
+        s.routines = parsed.routines.filter(function (r) { return r && typeof r.text === 'string'; }).map(function (r) {
+          return { id: typeof r.id === 'string' && r.id ? r.id : makeId(), text: String(r.text).slice(0, 40), done: !!r.done };
+        });
+      }
+      if (typeof parsed.routinesDate === 'string') s.routinesDate = parsed.routinesDate;
+      if (parsed.stats && typeof parsed.stats === 'object') {
+        var st = parsed.stats;
+        if (typeof st.streak === 'number' && isFinite(st.streak) && st.streak >= 0) s.stats.streak = Math.floor(st.streak);
+        if (typeof st.lastFocusDate === 'string') s.stats.lastFocusDate = st.lastFocusDate;
+        if (st.byDate && typeof st.byDate === 'object') {
+          Object.keys(st.byDate).forEach(function (k) {
+            var v = st.byDate[k];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number' && isFinite(v) && v > 0) s.stats.byDate[k] = Math.floor(v);
+          });
+        }
+      }
+      return s;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장소를 못 쓰는 환경에서도 앱은 동작 */ }
+  }
+
+  var state = loadState();
+
+  // 오늘 날짜가 바뀌면 루틴 체크는 매일 새로 시작
+  if (state.routinesDate !== todayStr()) {
+    state.routines.forEach(function (r) { r.done = false; });
+    state.routinesDate = todayStr();
+    save();
+  }
+
+  // 오래된 세션 기록 정리(최근 60일만 유지)
+  (function pruneOldDates() {
+    var keep = {};
+    for (var i = 0; i < 60; i++) keep[daysAgoStr(i)] = true;
+    var changed = false;
+    Object.keys(state.stats.byDate).forEach(function (k) {
+      if (!keep[k]) { delete state.stats.byDate[k]; changed = true; }
+    });
+    if (changed) save();
+  })();
+
+  // 실행 중 타이머 런타임 상태
+  var running = false;
+  var endAt = null;
+  var remainingSec = presetSec();
+
+  // DOM
+  var $ = function (id) { return document.getElementById(id); };
+  var elTime = $('timeText');
+  var elRingMode = $('ringMode');
+  var elRingHint = $('ringHint');
+  var elRingFg = $('ringFg');
+  var elRingGlow = $('ringGlow');
+  var elPresetRow = $('presetRow');
+  var elBtnStart = $('btnStart');
+  var elStartLabel = $('startLabel');
+  var elBtnReset = $('btnReset');
+  var elTabFocus = $('tabFocus');
+  var elTabBreak = $('tabBreak');
+  var elStatSessions = $('statSessions');
+  var elStatStreak = $('statStreak');
+  var elTodaySummary = $('todaySummary');
+  var elTodayBadge = $('todayBadge');
+  var elRoutineList = $('routineList');
+  var elRoutineCount = $('routineCount');
+  var elRoutineEmpty = $('routineEmpty');
+  var elRoutineForm = $('routineForm');
+  var elRoutineInput = $('routineInput');
+  var elBtnAddRoutine = $('btnAddRoutine');
+  var elBtnSettings = $('btnSettings');
+  var elSettingsModal = $('settingsModal');
+  var elBtnCloseSettings = $('btnCloseSettings');
+  var elThemeGrid = $('themeGrid');
+  var elBtnResetData = $('btnResetData');
+  var elAdModal = $('adModal');
+  var elAdDesc = $('adDesc');
+  var elAdStub = $('adStub');
+  var elAdProgressBar = $('adProgressBar');
+  var elBtnWatchAd = $('btnWatchAd');
+  var elBtnCloseAd = $('btnCloseAd');
+  var elConfirmModal = $('confirmModal');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elToast = $('toast');
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  // ---------- 타이머 ----------
+  function presetMinutes() {
+    return state.mode === 'focus' ? state.focusPreset : state.breakPreset;
+  }
+  function presetSec() { return presetMinutes() * 60; }
+
+  function currentStreak() {
+    if (!state.stats.lastFocusDate) return 0;
+    var t = todayStr();
+    if (state.stats.lastFocusDate === t || state.stats.lastFocusDate === yesterdayStr()) return state.stats.streak;
+    return 0;
+  }
+  function sessionsToday() { return state.stats.byDate[todayStr()] || 0; }
+
+  function recordFocusCompletion() {
+    var t = todayStr();
+    state.stats.byDate[t] = (state.stats.byDate[t] || 0) + 1;
+    if (state.stats.lastFocusDate === t) {
+      // 오늘 이미 기록됨 → 연속 일수 유지
+    } else if (state.stats.lastFocusDate === yesterdayStr()) {
+      state.stats.streak = state.stats.streak + 1;
+      state.stats.lastFocusDate = t;
+    } else {
+      state.stats.streak = 1;
+      state.stats.lastFocusDate = t;
+    }
+  }
+
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return pad2(m) + ':' + pad2(r);
+  }
+
+  function renderStats() {
+    var st = currentStreak();
+    var ss = sessionsToday();
+    elStatSessions.textContent = String(ss);
+    elStatStreak.textContent = String(st);
+    elTodayBadge.textContent = String(ss);
+    if (ss > 0) {
+      elTodaySummary.textContent = '오늘 집중 ' + ss + '번 완료 · 연속 ' + st + '일째 이어가는 중';
+    } else if (st > 0) {
+      elTodaySummary.textContent = '연속 ' + st + '일째예요. 오늘도 10분만 시작해 볼까요?';
+    } else {
+      elTodaySummary.textContent = '오늘 완료한 집중 세션이 아직 없어요';
+    }
+  }
+
+  function renderPresets() {
+    var list = state.mode === 'focus' ? FOCUS_PRESETS : BREAK_PRESETS;
+    var active = presetMinutes();
+    elPresetRow.innerHTML = '';
+    list.forEach(function (min) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset' + (min === active ? ' active' : '');
+      b.setAttribute('data-testid', 'preset-' + min);
+      b.setAttribute('data-min', String(min));
+      b.setAttribute('aria-pressed', min === active ? 'true' : 'false');
+      b.textContent = min + '분';
+      elPresetRow.appendChild(b);
+    });
+  }
+
+  function renderTimer() {
+    var total = presetSec();
+    elRingMode.textContent = (state.mode === 'focus' ? '집중 ' : '휴식 ') + presetMinutes() + '분';
+    elTime.textContent = fmtTime(remainingSec);
+    var elapsed = total > 0 ? Math.min(1, Math.max(0, (total - remainingSec) / total)) : 0;
+    var dash = (RING_C * (1 - elapsed)).toFixed(2);
+    elRingFg.setAttribute('stroke-dasharray', RING_C.toFixed(2));
+    elRingFg.setAttribute('stroke-dashoffset', dash);
+    elRingFg.setAttribute('transform', 'rotate(-90 120 120)');
+    elRingGlow.setAttribute('stroke-dasharray', RING_C.toFixed(2));
+    elRingGlow.setAttribute('stroke-dashoffset', dash);
+    elRingGlow.setAttribute('transform', 'rotate(-90 120 120)');
+
+    if (running) {
+      elStartLabel.textContent = '일시정지';
+      elBtnStart.setAttribute('aria-pressed', 'true');
+      elRingHint.textContent = state.mode === 'focus' ? '집중하는 중이에요' : '편하게 쉬고 있어요';
+    } else if (remainingSec < total && remainingSec > 0) {
+      elStartLabel.textContent = '계속하기';
+      elBtnStart.setAttribute('aria-pressed', 'false');
+      elRingHint.textContent = '일시정지됨 · 계속하기를 눌러요';
+    } else {
+      elStartLabel.textContent = '시작';
+      elBtnStart.setAttribute('aria-pressed', 'false');
+      elRingHint.textContent = '준비되면 시작을 눌러요';
+    }
+
+    elTabFocus.classList.toggle('active', state.mode === 'focus');
+    elTabBreak.classList.toggle('active', state.mode === 'break');
+    elTabFocus.setAttribute('aria-selected', state.mode === 'focus' ? 'true' : 'false');
+    elTabBreak.setAttribute('aria-selected', state.mode === 'break' ? 'true' : 'false');
+  }
+
+  function setMode(mode) {
+    if (state.mode === mode) return;
+    state.mode = mode;
+    running = false;
+    endAt = null;
+    remainingSec = presetSec();
+    save();
+    renderPresets();
+    renderTimer();
+  }
+  function setPreset(min) {
+    if (state.mode === 'focus') state.focusPreset = min; else state.breakPreset = min;
+    running = false;
+    endAt = null;
+    remainingSec = presetSec();
+    save();
+    renderPresets();
+    renderTimer();
+  }
+
+  function startOrPause() {
+    if (running) {
+      remainingSec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      // 종료 시각이 지난 뒤 다음 틱(0.25초)이 오기 전에 일시정지를 누른 경우: 00:00에 멈추지 말고 완료 처리
+      if (remainingSec <= 0) { completeSession(); return; }
+      running = false;
+      endAt = null;
+      renderTimer();
+      return;
+    }
+    if (remainingSec <= 0) remainingSec = presetSec();
+    endAt = Date.now() + remainingSec * 1000;
+    running = true;
+    renderTimer();
+  }
+
+  function resetTimer() {
+    running = false;
+    endAt = null;
+    remainingSec = presetSec();
+    renderTimer();
+  }
+
+  function completeSession() {
+    var finished = state.mode;
+    running = false;
+    endAt = null;
+    if (finished === 'focus') {
+      recordFocusCompletion();
+      state.mode = 'break';
+      remainingSec = state.breakPreset * 60;
+      save();
+      renderStats();
+      renderPresets();
+      renderTimer();
+      showToast('집중 완료! 오늘 ' + sessionsToday() + '세션 · 연속 ' + currentStreak() + '일');
+    } else {
+      state.mode = 'focus';
+      remainingSec = state.focusPreset * 60;
+      save();
+      renderPresets();
+      renderTimer();
+      showToast('휴식 끝! 다시 집중해 볼까요?');
+    }
+  }
+
+  setInterval(function () {
+    if (!running) return;
+    var left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+    if (left !== remainingSec) {
+      remainingSec = left;
+      renderTimer();
+    }
+    if (left <= 0) completeSession();
+  }, 250);
+
+  // ---------- 루틴 ----------
+  // 더블탭 보호: 같은 자리에서 이어지는 두 번째 탭(ev.detail > 1)은 삭제하지 않는다
+  // (목록이 다시 그려지며 다음 행의 삭제 버튼이 같은 자리로 올라와 연속 삭제되는 것을 막음)
+  function renderRoutines() {
+    elRoutineList.innerHTML = '';
+    var doneCount = 0;
+    state.routines.forEach(function (r) {
+      if (r.done) doneCount++;
+      var li = document.createElement('li');
+      li.className = 'routine-item' + (r.done ? ' done' : '');
+      li.setAttribute('data-id', r.id);
+
+      var check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'routine-check';
+      check.setAttribute('role', 'checkbox');
+      check.setAttribute('aria-checked', r.done ? 'true' : 'false');
+      check.setAttribute('aria-label', r.text + ' 완료 체크');
+      check.setAttribute('data-testid', 'routine-check');
+      check.setAttribute('data-action', 'toggle');
+      check.innerHTML = '<span class="box"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+      var txt = document.createElement('span');
+      txt.className = 'routine-text';
+      txt.setAttribute('data-testid', 'routine-text');
+      txt.textContent = r.text;
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'routine-del';
+      del.setAttribute('aria-label', r.text + ' 삭제');
+      del.setAttribute('data-testid', 'routine-delete');
+      del.setAttribute('data-action', 'delete');
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+      li.appendChild(check);
+      li.appendChild(txt);
+      li.appendChild(del);
+      elRoutineList.appendChild(li);
+    });
+    elRoutineCount.textContent = doneCount + '/' + state.routines.length + ' 완료';
+    elRoutineEmpty.hidden = state.routines.length > 0;
+  }
+
+  function updateAddState() {
+    elBtnAddRoutine.disabled = elRoutineInput.value.trim().length === 0;
+  }
+
+  function addRoutine() {
+    var text = elRoutineInput.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!text) return;
+    state.routines.push({ id: makeId(), text: text, done: false });
+    save();
+    elRoutineInput.value = '';
+    updateAddState();
+    renderRoutines();
+    showToast('오늘의 루틴에 추가했어요');
+  }
+
+  elRoutineForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    addRoutine();
+  });
+  elRoutineInput.addEventListener('input', updateAddState);
+  elRoutineList.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-action]') : null;
+    if (!btn) return;
+    var li = btn.closest('li[data-id]');
+    if (!li) return;
+    var id = li.getAttribute('data-id');
+    var idx = -1;
+    for (var i = 0; i < state.routines.length; i++) { if (state.routines[i].id === id) { idx = i; break; } }
+    if (idx === -1) return;
+    var action = btn.getAttribute('data-action');
+    if (action === 'toggle') {
+      state.routines[idx].done = !state.routines[idx].done;
+      save();
+      renderRoutines();
+    } else if (action === 'delete') {
+      if (ev.detail > 1) return; // 더블탭·연타로 같은 자리의 다음 행이 함께 지워지지 않도록
+      state.routines.splice(idx, 1);
+      save();
+      renderRoutines();
+      showToast('루틴을 삭제했어요');
+    }
+  });
+
+  elPresetRow.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-min]') : null;
+    if (!btn) return;
+    setPreset(parseInt(btn.getAttribute('data-min'), 10));
+  });
+  elTabFocus.addEventListener('click', function () { setMode('focus'); });
+  elTabBreak.addEventListener('click', function () { setMode('break'); });
+  elBtnStart.addEventListener('click', startOrPause);
+  elBtnReset.addEventListener('click', resetTimer);
+
+  // ---------- 테마 ----------
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+  }
+
+  function renderThemeGrid() {
+    elThemeGrid.innerHTML = '';
+    THEMES.forEach(function (t) {
+      var unlocked = t.free || state.unlockedThemes.indexOf(t.id) !== -1;
+      var active = state.theme === t.id;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-opt' + (active ? ' active' : '') + (unlocked ? '' : ' locked');
+      btn.setAttribute('data-testid', 'theme-' + t.id);
+      btn.setAttribute('data-theme-id', t.id);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+
+      var sw = '<span class="theme-swatches" aria-hidden="true">' + t.swatches.map(function (c) {
+        return '<span class="theme-swatch" style="background:' + c + '"></span>';
+      }).join('') + '</span>';
+      var meta = '<span class="theme-meta"><span class="theme-name">' + t.name + '</span><br><span class="theme-desc">' + t.desc + '</span></span>';
+      var st = active ? '<span class="theme-state">사용 중</span>' : (unlocked ? '<span class="theme-state">무료</span>' : '<span class="theme-state">광고로 열기</span>');
+      btn.innerHTML = sw + meta + st;
+      elThemeGrid.appendChild(btn);
+    });
+  }
+
+  // 시트를 여는 탭의 두 번째 탭이 바로 배경에 닿아 시트가 깜빡이며 닫히지 않도록,
+  // 시트를 연 직후 450ms 안의 배경 클릭은 무시한다(닫기 버튼·Escape 는 항상 동작)
+  var SHEET_BACKDROP_GUARD_MS = 450;
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+  function openSheet(el) { el.hidden = false; sheetOpenedAt = Date.now(); }
+  function closeSheet(el) { el.hidden = true; }
+
+  elBtnSettings.addEventListener('click', function () {
+    renderThemeGrid();
+    openSheet(elSettingsModal);
+  });
+  elBtnCloseSettings.addEventListener('click', function () { closeSheet(elSettingsModal); });
+  elSettingsModal.addEventListener('click', function (ev) { if (ev.target === elSettingsModal && backdropAllowed()) closeSheet(elSettingsModal); });
+
+  elThemeGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-theme-id]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-theme-id');
+    var t = null;
+    THEMES.forEach(function (x) { if (x.id === id) t = x; });
+    if (!t) return;
+    var unlocked = t.free || state.unlockedThemes.indexOf(t.id) !== -1;
+    if (unlocked) {
+      state.theme = t.id;
+      save();
+      applyTheme();
+      renderThemeGrid();
+      showToast(t.name + ' 테마로 바꿨어요');
+    } else {
+      openAdModal(t);
+    }
+  });
+
+  // ---------- 리워드 광고 미리보기 ----------
+  var pendingTheme = null;
+  var adTimer = null;
+  var adStart = 0;
+  var adReturnToSettings = false;
+
+  function openAdModal(t) {
+    pendingTheme = t;
+    adReturnToSettings = true;
+    closeSheet(elSettingsModal);
+    elAdDesc.textContent = "'" + t.name + "' 테마를 열려면 리워드 광고를 끝까지 봐 주세요. 실제 앱에서는 광고를 끝까지 본(userEarnedReward) 경우에만 잠금이 풀려요.";
+    elAdStub.hidden = true;
+    elAdProgressBar.style.width = '0%';
+    elBtnWatchAd.hidden = false;
+    elBtnWatchAd.disabled = false;
+    elBtnCloseAd.textContent = '닫기';
+    openSheet(elAdModal);
+  }
+  function stopAdTimer() {
+    if (adTimer) { clearInterval(adTimer); adTimer = null; }
+  }
+  function closeAdModal() {
+    stopAdTimer();
+    pendingTheme = null;
+    closeSheet(elAdModal);
+    // 광고를 닫거나 시청을 마치면 테마 시트로 돌아가 바뀐 상태를 보여 준다
+    if (adReturnToSettings) {
+      adReturnToSettings = false;
+      renderThemeGrid();
+      openSheet(elSettingsModal);
+    }
+  }
+  elBtnCloseAd.addEventListener('click', function () { closeAdModal(); });
+  elAdModal.addEventListener('click', function (ev) { if (ev.target === elAdModal && backdropAllowed()) closeAdModal(); });
+
+  elBtnWatchAd.addEventListener('click', function () {
+    if (adTimer) return;
+    elBtnWatchAd.hidden = true;
+    elAdStub.hidden = false;
+    elBtnCloseAd.textContent = '광고 그만 보기';
+    adStart = Date.now();
+    adTimer = setInterval(function () {
+      var p = Math.min(1, (Date.now() - adStart) / AD_PREVIEW_MS);
+      elAdProgressBar.style.width = Math.round(p * 100) + '%';
+      if (p >= 1) {
+        stopAdTimer();
+        finishAdReward();
+      }
+    }, 40);
+  });
+
+  function finishAdReward() {
+    var t = pendingTheme;
+    if (!t) return;
+    if (state.unlockedThemes.indexOf(t.id) === -1) state.unlockedThemes.push(t.id);
+    state.theme = t.id;
+    save();
+    applyTheme();
+    closeAdModal();
+    showToast("'" + t.name + "' 테마 잠금을 해제했어요");
+  }
+
+  // ---------- 초기화 ----------
+  elBtnResetData.addEventListener('click', function () {
+    closeSheet(elSettingsModal);
+    openSheet(elConfirmModal);
+  });
+  elBtnCancelReset.addEventListener('click', function (ev) { if (ev.detail > 1) return; closeSheet(elConfirmModal); });
+  elConfirmModal.addEventListener('click', function (ev) { if (ev.target === elConfirmModal && backdropAllowed()) closeSheet(elConfirmModal); });
+  elBtnConfirmReset.addEventListener('click', function () {
+    state = defaultState();
+    running = false;
+    endAt = null;
+    remainingSec = presetSec();
+    save();
+    applyTheme();
+    closeSheet(elConfirmModal);
+    renderPresets();
+    renderTimer();
+    renderStats();
+    renderRoutines();
+    showToast('모든 기록을 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elAdModal.hidden) { closeAdModal(); return; }
+    if (!elConfirmModal.hidden) { closeSheet(elConfirmModal); return; }
+    if (!elSettingsModal.hidden) closeSheet(elSettingsModal);
+  });
+
+  // ---------- 시작 ----------
+  applyTheme();
+  renderStats();
+  renderPresets();
+  renderTimer();
+  renderRoutines();
+  updateAddState();
+})();
+</script>
+
+<!--
+  [실제 앱인토스(SDK) 연동 위치 메모 - 실행되지 않는 안내 주석]
+  1) 리워드 광고(테마 잠금 해제): @apps-in-toss/web-framework 의 loadFullScreenAd / showFullScreenAd 사용.
+     - 화면 진입 시 loadFullScreenAd({ options:{ adGroupId: '콘솔에서 발급받은 광고 그룹 ID' }, onEvent, onError })로 미리 로드
+     - 사용자가 '광고 보고 잠금 해제'를 누르면 showFullScreenAd({ options:{ adGroupId: 같은 ID }, onEvent(e){ if (e.type === 'userEarnedReward') unlockTheme(); }, onError })
+     - 광고 재고 부족(1003)·제한 지면(1005)·failedToShow 에서도 잠금 해제 버튼을 숨기거나 안내만 하고, 기본 타이머는 항상 동작해야 함
+  2) 배너 광고: TossAds.initialize({ callbacks:{ onInitialized, onInitializationFailed } }) 후
+     TossAds.attachBanner('콘솔에서 발급받은 배너 광고 그룹 ID', '#bannerSlotBody', { theme:'auto', tone:'blackAndWhite', variant:'card', callbacks:{ onNoFill, onAdFailedToRender } })
+     - 광고를 못 불러오면(onNoFill / 실패) #bannerSlotBody를 숨겨 빈 공간이 남지 않게 함
+  3) 개발 중에는 테스트용 배너 ID('ait-ad-test-banner-id')로 먼저 확인할 수 있음.
+-->
+</body>
+</html>

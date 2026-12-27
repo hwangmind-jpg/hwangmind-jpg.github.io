@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#edf1f6">
+<title>월급·생활비 계산기</title>
+<style>
+  :root{
+    --bg:#edf1f6; --card:#ffffff; --card-2:#f2f5f9; --line:#e2e8f0; --line-strong:#c3cedc;
+    --text:#0d1b2e; --text-2:#445872; --text-3:#5a6f88;
+    --accent:#0b7353; --accent-strong:#075540; --accent-weak:#e0f4ec; --on-accent:#ffffff;
+    --navy:#0c2138; --navy-2:#134063; --on-navy:#ffffff; --on-navy-2:#cbd9e9; --on-navy-3:#a6bad0;
+    --mint:#34d399; --mint-ink:#065f46; --mint-bg:#d9f5e8; --mint-300:#6ee7b7;
+    --amber:#f59e0b; --amber-ink:#7a4a00; --amber-bg:#fef0d6;
+    --coral:#fb7185; --coral-ink:#a11d33; --coral-bg:#ffe1e6;
+    --sky:#38bdf8; --sky-ink:#075985; --sky-bg:#dff1fd;
+    --violet:#8b5cf6; --violet-ink:#4c1d95; --violet-bg:#ece6fd;
+    --bar-fixed:#f59e0b; --bar-var:#fb7185; --bar-left:#10b981;
+    --danger:#c6283a; --ok:#067a4d;
+    --shadow:0 1px 2px rgba(13,27,46,.05), 0 14px 30px rgba(13,27,46,.08);
+    --sheet-shadow:0 -12px 40px rgba(8,20,36,.25);
+    --hero-bg:linear-gradient(145deg,#0c2138 0%,#134063 100%);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#090e16; --card:#121b28; --card-2:#1a2637; --line:#243348; --line-strong:#33465f;
+      --text:#eef4fb; --text-2:#b3c1d4; --text-3:#93a5bb;
+      --accent:#34d399; --accent-strong:#6ee7b7; --accent-weak:#123328; --on-accent:#04241a;
+      --navy:#0f2a44; --navy-2:#143a5c; --on-navy:#ffffff; --on-navy-2:#cbd9e9; --on-navy-3:#a6bad0;
+      --mint:#34d399; --mint-ink:#86efac; --mint-bg:#103327; --mint-300:#6ee7b7;
+      --amber:#fbbf24; --amber-ink:#ffd98a; --amber-bg:#3a2b0d;
+      --coral:#fb7185; --coral-ink:#ffb3bf; --coral-bg:#3c1a22;
+      --sky:#38bdf8; --sky-ink:#9bd4ff; --sky-bg:#102c40;
+      --violet:#a78bfa; --violet-ink:#cabfff; --violet-bg:#241d47;
+      --bar-fixed:#fbbf24; --bar-var:#fb7185; --bar-left:#34d399;
+      --danger:#ff8a95; --ok:#4ade9b; --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+      --hero-bg:linear-gradient(145deg,#12304d 0%,#0d2238 100%); }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere; min-height:100vh;
+  }
+  button, input{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 20px calc(36px + env(safe-area-inset-bottom)); }
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(8px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,#0f8a63,#34d399); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 6px 14px rgba(11,115,83,.25); }
+  .brand-name{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; }
+  .icon-btn{ min-height:44px; min-width:44px; padding:0 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.88rem; font-weight:700; box-shadow:var(--shadow); }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .card{ background:var(--card); border-radius:24px; padding:20px; margin-top:12px; box-shadow:var(--shadow); border:1px solid var(--line); }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .card-title{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; display:flex; align-items:center; gap:8px; }
+  .pill{ font-size:.8rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:6px 11px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  /* ---- NAVY HERO ---- */
+  .summary-card{ margin-top:10px; padding:20px; border-radius:28px; color:var(--on-navy); background-color:var(--navy); background-image:var(--hero-bg); border:1px solid rgba(255,255,255,.08); box-shadow:0 16px 34px rgba(12,33,56,.28); }
+  .hero-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .summary-label{ font-size:.86rem; font-weight:700; color:var(--on-navy-2); display:flex; align-items:center; gap:6px; }
+  .hero-tag{ flex:0 0 auto; font-size:.76rem; font-weight:800; color:var(--mint-300); background:rgba(52,211,153,.14); border:1px solid rgba(110,231,183,.35); padding:5px 10px; border-radius:999px; white-space:nowrap; }
+  .summary-value{ margin-top:4px; font-size:2.2rem; font-weight:800; letter-spacing:-0.035em; line-height:1.18; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; color:#ffffff; }
+  .summary-value.neg{ color:#ffb3bf; }
+  .summary-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 11px; font-size:.8rem; font-weight:700; color:#e6eef7; white-space:nowrap; }
+  .chip b{ color:var(--mint-300); font-weight:800; font-variant-numeric:tabular-nums; }
+
+  .hero-chart{ display:flex; align-items:center; gap:14px; margin-top:16px; padding:14px; border-radius:20px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+  .donut-wrap{ position:relative; flex:0 0 auto; width:118px; height:118px; }
+  .donut{ width:100%; height:100%; display:block; }
+  .donut-track{ fill:none; stroke:rgba(255,255,255,.14); stroke-width:13; }
+  .donut-seg{ fill:none; stroke-width:13; stroke-linecap:butt; transition:stroke-dasharray .3s ease, stroke-dashoffset .3s ease; }
+  .donut-fixed{ stroke:var(--amber); }
+  .donut-var{ stroke:var(--coral); }
+  .donut-left{ stroke:var(--mint); }
+  .donut-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+  .donut-center span{ font-size:1.32rem; font-weight:800; line-height:1.15; color:var(--mint-300); font-variant-numeric:tabular-nums; }
+  .donut-center small{ font-size:.7rem; font-weight:700; color:var(--on-navy-2); }
+  .legend-list{ list-style:none; margin:0; padding:0; flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:7px; }
+  .legend-list li{ display:flex; align-items:center; gap:6px; min-width:0; font-size:.8rem; font-weight:700; color:var(--on-navy-2); }
+  .legend-list li span{ flex:0 0 auto; }
+  .legend-list li b{ margin-left:auto; color:#ffffff; font-weight:800; font-size:.84rem; font-variant-numeric:tabular-nums; text-align:right; overflow-wrap:anywhere; }
+  .dot{ display:inline-block; width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .dot-fixed{ background:var(--amber); }
+  .dot-var{ background:var(--coral); }
+  .dot-left{ background:var(--mint); }
+
+  .bar{ display:flex; height:10px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.14); margin-top:14px; }
+  .bar-seg{ height:100%; width:0%; transition:width .25s ease; }
+  .bar-fixed{ background:var(--amber); }
+  .bar-var{ background:var(--coral); }
+  .bar-left{ background:var(--mint); }
+  .summary-note{ margin:12px 0 0; font-size:.86rem; color:var(--on-navy-2); line-height:1.5; }
+
+  /* ---- FIELDS ---- */
+  .field-head{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .field-ico{ flex:0 0 auto; width:30px; height:30px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .field-ico.mint{ background:var(--mint-bg); color:var(--mint-ink); }
+  .field-ico.sky{ background:var(--sky-bg); color:var(--sky-ink); }
+  .field-ico.amber{ background:var(--amber-bg); color:var(--amber-ink); }
+  .field-label{ display:block; font-size:.92rem; font-weight:800; color:var(--text-2); margin:0; }
+  .money-field{ display:flex; align-items:center; gap:6px; border-bottom:2px solid var(--line-strong); padding:2px 2px 4px; }
+  .money-field:focus-within{ border-color:var(--accent); }
+  .money-input{ flex:1 1 auto; min-width:0; border:0; background:transparent; font-size:1.9rem; font-weight:800; text-align:right; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; padding:0; outline:none; min-height:48px; }
+  .money-input::placeholder{ color:var(--text-3); }
+  .money-field .won{ font-size:1.04rem; font-weight:700; color:var(--text-2); }
+  .money-field.sm .money-input{ font-size:1.3rem; }
+
+  .quick-row{ display:flex; gap:6px; margin-top:10px; }
+  .quick{ flex:1 1 0; min-height:44px; padding:0 4px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--card-2); font-size:.84rem; font-weight:800; color:var(--text-2); white-space:nowrap; }
+  .quick:active{ transform:scale(.96); background:var(--accent-weak); border-color:var(--accent); color:var(--accent-strong); }
+
+  /* ---- FIXED LIST ---- */
+  .fixed-list{ list-style:none; margin:0; padding:0; }
+  .fixed-row{ display:flex; align-items:center; gap:6px; padding:4px 0; }
+  .cat-ico{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .cat-amber{ background:var(--amber-bg); color:var(--amber-ink); }
+  .cat-sky{ background:var(--sky-bg); color:var(--sky-ink); }
+  .cat-violet{ background:var(--violet-bg); color:var(--violet-ink); }
+  .cat-mint{ background:var(--mint-bg); color:var(--mint-ink); }
+  .cat-coral{ background:var(--coral-bg); color:var(--coral-ink); }
+  .input{ min-height:48px; border-radius:14px; border:1.5px solid var(--line-strong); background:var(--card); padding:0 10px; font-size:16px; color:var(--text); min-width:0; }
+  .input::placeholder{ color:var(--text-3); }
+  .input:focus{ outline:2px solid var(--accent); outline-offset:-2px; border-color:var(--accent); }
+  .fixed-name{ flex:1 1 80px; font-weight:700; }
+  .amt-wrap{ position:relative; flex:0 0 118px; display:flex; align-items:center; }
+  .fixed-amount{ width:100%; text-align:right; padding:0 24px 0 6px; font-variant-numeric:tabular-nums; font-weight:700; }
+  .won-sm{ position:absolute; right:9px; color:var(--text-2); font-size:.86rem; pointer-events:none; }
+  .row-del{ flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; color:var(--text-3); display:flex; align-items:center; justify-content:center; border-radius:12px; }
+  .row-del:active{ background:var(--card-2); }
+
+  .add-row{ display:flex; gap:6px; margin-top:12px; }
+  .add-row .input-name{ flex:1 1 80px; }
+  .add-row .input-amount{ flex:0 0 96px; text-align:right; font-variant-numeric:tabular-nums; }
+  .btn{ min-height:48px; border-radius:16px; border:0; font-weight:800; font-size:1.02rem; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s ease; }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background:var(--accent); color:var(--on-accent); box-shadow:0 8px 18px rgba(11,115,83,.22); }
+  .btn-primary:disabled{ opacity:.45; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-lg{ min-height:54px; font-size:1.04rem; }
+  .btn-block{ display:block; width:100%; margin-top:10px; }
+  .btn-add{ flex:0 0 auto; min-width:62px; padding:0 12px; }
+  .card-hint{ margin:0 0 8px; font-size:.8rem; color:var(--text-3); line-height:1.45; }
+
+  .detail-gate{ margin-top:12px; }
+  .gate-btn{ width:100%; background-color:var(--navy); background-image:linear-gradient(135deg,#0c2138,#1a4e74); color:#ffffff; box-shadow:0 12px 24px rgba(12,33,56,.25); }
+  .gate-note{ margin:8px 0 0; font-size:.8rem; color:var(--text-3); text-align:center; line-height:1.45; }
+
+  .detail-card{ margin-top:12px; }
+  .detail-desc{ margin:0 0 12px; font-size:.9rem; color:var(--text-2); line-height:1.5; }
+  .seg{ display:flex; background:var(--card-2); border-radius:999px; padding:4px; gap:4px; border:1px solid var(--line); }
+  .seg-btn{ flex:1 1 0; min-height:44px; border:0; background:transparent; border-radius:999px; font-size:.94rem; font-weight:800; color:var(--text-2); }
+  .seg-btn.active{ background:var(--accent); color:var(--on-accent); box-shadow:0 5px 12px rgba(11,115,83,.22); }
+
+  .kv-list{ margin:14px 0 0; padding:0; }
+  .kv{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .kv dt{ font-size:.88rem; color:var(--text-2); font-weight:600; }
+  .kv dd{ margin:0; font-size:1.02rem; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; }
+  .detail-card .field-label{ margin-top:14px; }
+  .saving-hint{ margin:8px 0 0; font-size:.82rem; color:var(--text-2); line-height:1.45; }
+  .text-btn{ display:block; min-height:44px; border:0; background:transparent; font-size:.86rem; font-weight:800; color:var(--accent-strong); text-decoration:underline; text-underline-offset:3px; padding:0 2px; }
+  .goal-result{ margin-top:12px; border-radius:18px; background:var(--accent-weak); padding:14px 16px; border:1px solid var(--line); }
+  .goal-big{ font-size:1.25rem; font-weight:800; letter-spacing:-0.02em; line-height:1.35; color:var(--text); overflow-wrap:anywhere; }
+  .goal-sub{ margin-top:4px; font-size:.86rem; color:var(--text-2); line-height:1.5; }
+  .tips{ margin:12px 0 0; padding-left:18px; font-size:.84rem; color:var(--text-2); line-height:1.6; }
+  .tips li{ margin:2px 0; }
+
+  .ad-slot{ margin-top:16px; border:1.5px dashed var(--line-strong); border-radius:20px; padding:14px 16px; background:var(--card); }
+  .ad-slot-tag{ display:inline-block; font-size:.78rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:4px 9px; border-radius:8px; line-height:1.4; }
+  .ad-slot-body{ margin-top:10px; min-height:56px; border-radius:12px; background:var(--card-2); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text-2); font-size:.92rem; text-align:center; padding:8px 10px; }
+  .ad-slot-note{ margin-top:8px; font-size:.8rem; color:var(--text-3); line-height:1.45; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.82rem; color:var(--text-2); line-height:1.55; }
+
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(8,18,32,.58); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:28px 28px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.15rem; font-weight:800; letter-spacing:-0.02em; }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+  .ad-badge{ display:inline-block; font-size:.78rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:5px 9px; border-radius:8px; margin-bottom:10px; line-height:1.4; }
+  .ad-stub{ margin:6px 0 14px; border-radius:16px; background:var(--card-2); padding:16px; text-align:center; border:1px solid var(--line); }
+  .ad-stub-label{ font-weight:800; font-size:.95rem; }
+  .ad-progress{ height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin:12px 0 8px; }
+  .ad-progress-bar{ height:100%; width:0%; background:var(--accent); border-radius:999px; }
+  .ad-stub-time{ font-size:.82rem; color:var(--text-3); }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#0d1b2e; color:#ffffff; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width: 359px){
+    .hero-chart{ gap:10px; padding:12px; }
+    .donut-wrap{ width:100px; height:100px; }
+    .legend-list li{ font-size:.74rem; }
+    .amt-wrap{ flex-basis:100px; }
+    .cat-ico{ width:30px; height:30px; }
+    .summary-value{ font-size:1.95rem; }
+    .add-row .input-amount{ flex-basis:86px; }
+    .add-row .input{ padding:0 8px; }
+    .btn-add{ min-width:52px; padding:0 8px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10.5h18"></path><circle cx="16.5" cy="14.8" r="1.2" fill="currentColor" stroke="none"></circle></svg>
+      </span>
+      <h1 class="brand-name">월급·생활비 계산기</h1>
+    </div>
+    <button class="icon-btn" id="btnResetData" data-testid="btn-reset-data" type="button" aria-label="입력값 전체 초기화">초기화</button>
+  </header>
+
+  <section class="card summary-card" id="summaryCard" aria-live="polite" aria-label="이번 달 남는 돈 요약">
+    <div class="hero-top">
+      <div>
+        <div class="summary-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15l4-5 3 3 4-6"></path></svg>
+          이번 달 남는 돈
+        </div>
+        <div class="summary-value" id="remainingValue" data-testid="remaining-value">0원</div>
+      </div>
+      <span class="hero-tag">월급 기준</span>
+    </div>
+    <div class="summary-chips">
+      <span class="chip">고정비 비중 <b id="fixedRatio" data-testid="fixed-ratio">0%</b></span>
+      <span class="chip">저축 가능률 <b id="savingRate" data-testid="saving-rate">0%</b></span>
+    </div>
+
+    <div class="hero-chart">
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="donut-track" cx="60" cy="60" r="46"></circle>
+          <circle class="donut-seg donut-fixed" id="donutFixed" cx="60" cy="60" r="46" transform="rotate(-90 60 60)"></circle>
+          <circle class="donut-seg donut-var" id="donutVar" cx="60" cy="60" r="46" transform="rotate(-90 60 60)"></circle>
+          <circle class="donut-seg donut-left" id="donutLeft" cx="60" cy="60" r="46" transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="donut-center"><span id="donutPct" data-testid="donut-pct">0%</span><small>남는 돈</small></div>
+      </div>
+      <ul class="legend-list" aria-label="지출 구성">
+        <li><i class="dot dot-fixed" aria-hidden="true"></i><span>고정비</span><b id="legendFixed">0원</b></li>
+        <li><i class="dot dot-var" aria-hidden="true"></i><span>변동비</span><b id="legendVar">0원</b></li>
+        <li><i class="dot dot-left" aria-hidden="true"></i><span>남는 돈</span><b id="legendLeft">0원</b></li>
+      </ul>
+    </div>
+
+    <div class="bar" id="ratioBar" role="img" aria-label="수입 대비 고정비·변동비·남는 돈 비중">
+      <div class="bar-seg bar-fixed" id="barFixed"></div>
+      <div class="bar-seg bar-var" id="barVar"></div>
+      <div class="bar-seg bar-left" id="barLeft"></div>
+    </div>
+    <p class="summary-note" id="summaryNote" data-testid="summary-note">월 세후 수령액을 입력하면 바로 계산돼요.</p>
+  </section>
+
+  <section class="card" aria-label="월 세후 수령액">
+    <div class="field-head">
+      <span class="field-ico mint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17"></path><path d="M16.5 7.5c-.8-1.2-2.4-2-4.5-2-2.6 0-4.5 1.3-4.5 3.3 0 4.4 9 2.2 9 6.6 0 2-2 3.3-4.5 3.3-2.2 0-3.9-.9-4.7-2.2"></path></svg>
+      </span>
+      <label class="field-label" for="incomeInput">월 세후 수령액</label>
+    </div>
+    <div class="money-field">
+      <input class="money-input" id="incomeInput" data-testid="income-input" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="13" aria-label="월 세후 수령액">
+      <span class="won">원</span>
+    </div>
+    <div class="quick-row" role="group" aria-label="월급 빠른 입력">
+      <button class="quick" type="button" data-quick-income="2500000">250만</button>
+      <button class="quick" type="button" data-quick-income="3000000">300만</button>
+      <button class="quick" type="button" data-quick-income="3500000">350만</button>
+      <button class="quick" type="button" data-quick-income="4000000">400만</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="월 고정비">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="field-ico amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"></path><path d="M9 20v-6h6v6"></path></svg>
+        </span>
+        월 고정비
+      </h2>
+      <span class="pill" id="fixedTotalChip" data-testid="fixed-total">0원</span>
+    </div>
+    <ul class="fixed-list" id="fixedList" data-testid="fixed-list"></ul>
+    <form class="add-row" id="fixedForm" autocomplete="off">
+      <input class="input input-name" id="fixedNameInput" data-testid="fixed-name-input" type="text" maxlength="12" placeholder="항목 이름" aria-label="새 고정비 이름">
+      <input class="input input-amount" id="fixedAmountInput" data-testid="fixed-amount-input" inputmode="numeric" placeholder="금액" maxlength="13" aria-label="새 고정비 금액">
+      <button class="btn btn-primary btn-add" id="btnAddFixed" data-testid="btn-add-fixed" type="submit" disabled>추가</button>
+    </form>
+  </section>
+
+  <section class="card" aria-label="월 변동비">
+    <div class="field-head">
+      <span class="field-ico sky" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14l-1.2 8.5H7.2z"></path><path d="M9 13.5V19"></path><path d="M15 13.5V19"></path></svg>
+      </span>
+      <label class="field-label" for="variableInput">월 변동비 (식비·생활비 등)</label>
+    </div>
+    <div class="money-field">
+      <input class="money-input" id="variableInput" data-testid="variable-input" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="13" aria-label="월 변동비">
+      <span class="won">원</span>
+    </div>
+  </section>
+
+  <div class="detail-gate" id="detailGate">
+    <button class="btn btn-lg gate-btn" id="btnShowDetail" data-testid="btn-show-detail" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.2 7.6-8 9-4.8-1.4-8-4.6-8-9V6z"></path><path d="M9 12l2.2 2.2L15.4 9.8"></path></svg>
+      상세 결과 보기 · 비상금 플랜
+    </button>
+    <p class="gate-note">상세 결과를 열기 전에 광고 슬롯 미리보기가 한 번 나와요. 광고 없이도 볼 수 있어요.</p>
+  </div>
+
+  <section class="card detail-card" id="detailSection" data-testid="detail-section" hidden aria-label="상세 결과 비상금 플랜">
+    <div class="card-head">
+      <h2 class="card-title">
+        <span class="field-ico mint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v9"></path><path d="M15 10.2c-.6-.9-1.7-1.4-3-1.4-1.8 0-3 .9-3 2.2 0 3 6 1.5 6 4.4 0 1.4-1.3 2.2-3 2.2-1.5 0-2.7-.6-3.2-1.5"></path></svg>
+        </span>
+        비상금 플랜
+      </h2>
+      <span class="pill">상세 결과</span>
+    </div>
+    <p class="detail-desc">비상금은 월 생활비(고정비+변동비)의 몇 개월치가 필요한지 골라 보세요.</p>
+    <div class="seg" id="goalSeg" role="group" aria-label="비상금 목표 개월 수">
+      <button class="seg-btn" data-months="3" data-testid="goal-3" type="button">3개월</button>
+      <button class="seg-btn" data-months="6" data-testid="goal-6" type="button">6개월</button>
+      <button class="seg-btn" data-months="12" data-testid="goal-12" type="button">12개월</button>
+    </div>
+    <dl class="kv-list">
+      <div class="kv"><dt>월 생활비 (고정비+변동비)</dt><dd id="monthlyExpense" data-testid="monthly-expense">0원</dd></div>
+      <div class="kv"><dt>목표 비상금 (<span id="goalMonthsLabel">3</span>개월치)</dt><dd id="goalAmount" data-testid="goal-amount">0원</dd></div>
+    </dl>
+    <label class="field-label" for="savingInput">매달 모을 수 있는 돈</label>
+    <div class="money-field sm">
+      <input class="money-input" id="savingInput" data-testid="saving-input" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="13" aria-label="매달 모을 수 있는 돈">
+      <span class="won">원</span>
+    </div>
+    <p class="saving-hint" id="savingHint" data-testid="saving-hint">남는 돈을 그대로 자동 반영하고 있어요.</p>
+    <button class="text-btn" id="btnSavingAuto" data-testid="btn-saving-auto" type="button" hidden>남는 돈(자동)으로 되돌리기</button>
+    <div class="goal-result">
+      <div class="goal-big" id="goalResult" data-testid="goal-result" aria-live="polite">수입과 지출을 먼저 입력해 주세요.</div>
+      <div class="goal-sub" id="goalSub" data-testid="goal-sub"></div>
+    </div>
+    <ul class="tips" id="tips" data-testid="tips"></ul>
+  </section>
+
+  <!-- 배너 광고 슬롯 미리보기: 실제 연동 시 TossAds.initialize() 후 TossAds.attachBanner(adGroupId, '#bannerSlotBody', {...}) 로 부착 -->
+  <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
+    <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 결과 아래)</div>
+    <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 계산기는 그대로 동작해요.</div>
+  </section>
+
+  <p class="disclaimer">이 계산기는 단순 참고용 가계 계산기이며 세무·재무·투자 자문을 대체하지 않습니다. 입력한 값은 이 기기에만 저장돼요.</p>
+</div>
+
+<!-- 상세 결과 보기 전 광고 슬롯 미리보기: 실제 연동 위치 = loadFullScreenAd → showFullScreenAd (전면형) -->
+<div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+    <div class="sheet-handle"></div>
+    <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <h2 class="sheet-title" id="adTitle">상세 결과를 보기 전에</h2>
+    <p class="sheet-sub">전면 광고 미리보기예요. 실제 앱에서는 상세 결과로 넘어가기 전에 광고를 미리 불러 두고(loadFullScreenAd) 화면에 보여줘요(showFullScreenAd). 광고 없이 바로 볼 수도 있어요.</p>
+    <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
+      <div class="ad-stub-label">광고 재생 중… (미리보기)</div>
+      <div class="ad-progress"><div class="ad-progress-bar" id="adProgressBar"></div></div>
+      <div class="ad-stub-time">잠시만 기다려 주세요</div>
+    </div>
+    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">광고 보고 상세 결과 보기 (미리보기)</button>
+    <button class="btn btn-ghost btn-block" id="btnSkipAd" data-testid="btn-skip-ad" type="button">광고 없이 상세 결과 보기</button>
+    <button class="text-btn" id="btnCloseAd" data-testid="btn-close-ad" type="button" style="width:100%;text-align:center;">닫기</button>
+  </div>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">입력값을 모두 지울까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">월급, 고정비, 변동비, 비상금 설정이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-ghost btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.paycalc.v1';
+  var GOAL_OPTIONS = [3, 6, 12];
+  var AD_PREVIEW_MS = 1500;
+  var DEFAULT_FIXED_NAMES = ['월세', '통신', '구독', '교통', '보험'];
+  var DONUT_R = 46;
+  var DONUT_C = 2 * Math.PI * DONUT_R;
+
+  var ICON_PATHS = {
+    home: '<path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.5 10.4V20h13v-9.6"/><path d="M10 20v-5h4v5"/>',
+    phone: '<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 18.2h2.8"/>',
+    sub: '<rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10.2 9.3v5.4l4.4-2.7z" fill="currentColor" stroke="none"/>',
+    bus: '<rect x="4" y="3.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16"/><path d="M7.5 18v2"/><path d="M16.5 18v2"/><circle cx="8" cy="14.4" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.4" r="1" fill="currentColor" stroke="none"/>',
+    shield: '<path d="M12 3.2l7.8 2.9v5.6c0 4.3-3.1 7.4-7.8 8.8-4.7-1.4-7.8-4.5-7.8-8.8V6.1z"/><path d="M9 12l2.2 2.2L15.4 9.8"/>',
+    wallet: '<rect x="3" y="5.5" width="18" height="13.5" rx="3.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.6" r="1.15" fill="currentColor" stroke="none"/>'
+  };
+
+  function catOf(name) {
+    var n = String(name || '');
+    if (/월세|집|관리비|전세|주택|방세|대출|할부/.test(n)) return { cls: 'cat-amber', icon: 'home' };
+    if (/통신|휴대폰|폰|인터넷|요금|와이파이|tv|티비/i.test(n)) return { cls: 'cat-sky', icon: 'phone' };
+    if (/구독|넷플|유튜브|멜론|음악|ott|스트리밍|멤버십|정기/i.test(n)) return { cls: 'cat-violet', icon: 'sub' };
+    if (/교통|버스|지하철|기름|주유|택시|주차|차/.test(n)) return { cls: 'cat-mint', icon: 'bus' };
+    if (/보험|건강|실비|연금/.test(n)) return { cls: 'cat-coral', icon: 'shield' };
+    return { cls: 'cat-amber', icon: 'wallet' };
+  }
+  function iconSvg(key) {
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[key] || ICON_PATHS.wallet) + '</svg>';
+  }
+
+  function makeId() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clampNum(n) { return (typeof n === 'number' && isFinite(n) && n > 0) ? Math.min(Math.floor(n), 999999999) : 0; }
+
+  function defaultState() {
+    return {
+      income: 0,
+      fixed: DEFAULT_FIXED_NAMES.map(function (n, i) { return { id: 'd' + i, name: n, amount: 0 }; }),
+      variable: 0,
+      goalMonths: 3,
+      savingManual: null
+    };
+  }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return base;
+      base.income = clampNum(p.income);
+      base.variable = clampNum(p.variable);
+      if (typeof p.goalMonths === 'number' && GOAL_OPTIONS.indexOf(p.goalMonths) !== -1) base.goalMonths = p.goalMonths;
+      if (p.savingManual === null || p.savingManual === undefined) base.savingManual = null;
+      else base.savingManual = clampNum(p.savingManual);
+      if (Array.isArray(p.fixed)) {
+        base.fixed = p.fixed.filter(function (f) { return f && typeof f === 'object'; }).map(function (f, i) {
+          return {
+            id: typeof f.id === 'string' && f.id ? f.id : 'd' + i,
+            name: typeof f.name === 'string' ? f.name.slice(0, 12) : '고정비',
+            amount: clampNum(f.amount)
+          };
+        });
+      }
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경에서도 동작 */ }
+  }
+
+  var state = loadState();
+  var detailOpen = false;
+  var adTimer = null;
+  // 시트를 여는 탭의 두 번째 탭이 바로 배경에 닿아 시트가 깜빡이며 닫히지 않도록,
+  // 시트를 연 직후 450ms 안의 배경 클릭은 무시한다(닫기 버튼·Escape 는 항상 동작)
+  var SHEET_BACKDROP_GUARD_MS = 450;
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elIncome = $('incomeInput');
+  var elVariable = $('variableInput');
+  var elFixedList = $('fixedList');
+  var elFixedForm = $('fixedForm');
+  var elFixedNameInput = $('fixedNameInput');
+  var elFixedAmountInput = $('fixedAmountInput');
+  var elBtnAddFixed = $('btnAddFixed');
+  var elFixedTotalChip = $('fixedTotalChip');
+  var elRemaining = $('remainingValue');
+  var elFixedRatio = $('fixedRatio');
+  var elSavingRate = $('savingRate');
+  var elBarFixed = $('barFixed');
+  var elBarVar = $('barVar');
+  var elBarLeft = $('barLeft');
+  var elLegendFixed = $('legendFixed');
+  var elLegendVar = $('legendVar');
+  var elLegendLeft = $('legendLeft');
+  var elSummaryNote = $('summaryNote');
+  var elDonutFixed = $('donutFixed');
+  var elDonutVar = $('donutVar');
+  var elDonutLeft = $('donutLeft');
+  var elDonutPct = $('donutPct');
+  var elDetailGate = $('detailGate');
+  var elDetailSection = $('detailSection');
+  var elBtnShowDetail = $('btnShowDetail');
+  var elGoalSeg = $('goalSeg');
+  var elMonthlyExpense = $('monthlyExpense');
+  var elGoalAmount = $('goalAmount');
+  var elGoalMonthsLabel = $('goalMonthsLabel');
+  var elSavingInput = $('savingInput');
+  var elSavingHint = $('savingHint');
+  var elBtnSavingAuto = $('btnSavingAuto');
+  var elGoalResult = $('goalResult');
+  var elGoalSub = $('goalSub');
+  var elTips = $('tips');
+  var elAdModal = $('adModal');
+  var elAdStub = $('adStub');
+  var elAdProgressBar = $('adProgressBar');
+  var elBtnWatchAd = $('btnWatchAd');
+  var elBtnSkipAd = $('btnSkipAd');
+  var elBtnCloseAd = $('btnCloseAd');
+  var elConfirmModal = $('confirmModal');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elBtnResetData = $('btnResetData');
+  var elToast = $('toast');
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  function parseDigits(str) {
+    var raw = String(str == null ? '' : str).replace(/[^\d]/g, '').slice(0, 9);
+    return raw ? parseInt(raw, 10) : 0;
+  }
+  function fmtComma(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtWon(n) { return fmtComma(n) + '원'; }
+  function fmtSignedWon(n) { return (n < 0 ? '-' : '') + fmtComma(Math.abs(n)) + '원'; }
+
+  // 숫자 입력칸: 입력 즉시 콤마 표시
+  function formatMoneyField(el) {
+    var raw = el.value.replace(/[^\d]/g, '').slice(0, 9);
+    var num = raw ? parseInt(raw, 10) : 0;
+    el.value = raw ? fmtComma(num) : '';
+    return num;
+  }
+
+  elIncome.addEventListener('input', function () {
+    state.income = formatMoneyField(elIncome);
+    save();
+    recalc();
+  });
+  elVariable.addEventListener('input', function () {
+    state.variable = formatMoneyField(elVariable);
+    save();
+    recalc();
+  });
+
+  document.querySelector('.quick-row').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-quick-income]') : null;
+    if (!btn) return;
+    var amount = parseInt(btn.getAttribute('data-quick-income'), 10);
+    if (!isFinite(amount) || amount <= 0) return;
+    state.income = amount;
+    elIncome.value = fmtComma(amount);
+    save();
+    recalc();
+    showToast('월급 ' + fmtComma(amount) + '원을 넣었어요');
+  });
+
+  function findFixed(id) {
+    for (var i = 0; i < state.fixed.length; i++) { if (state.fixed[i].id === id) return state.fixed[i]; }
+    return null;
+  }
+  function fixedTotal() {
+    var t = 0;
+    state.fixed.forEach(function (f) { t += f.amount || 0; });
+    return t;
+  }
+
+  function renderFixedList() {
+    elFixedList.innerHTML = '';
+    state.fixed.forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'fixed-row';
+      li.setAttribute('data-id', item.id);
+
+      var cat = catOf(item.name);
+      var ico = document.createElement('span');
+      ico.className = 'cat-ico ' + cat.cls;
+      ico.setAttribute('aria-hidden', 'true');
+      ico.innerHTML = iconSvg(cat.icon);
+
+      var nameInput = document.createElement('input');
+      nameInput.className = 'input fixed-name';
+      nameInput.type = 'text';
+      nameInput.maxLength = 12;
+      nameInput.value = item.name || '';
+      nameInput.placeholder = '항목 이름';
+      nameInput.setAttribute('data-testid', 'fixed-name');
+      nameInput.setAttribute('aria-label', '고정비 항목 이름');
+      nameInput.setAttribute('autocomplete', 'off');
+
+      var amtWrap = document.createElement('div');
+      amtWrap.className = 'amt-wrap';
+      var amtInput = document.createElement('input');
+      amtInput.className = 'input fixed-amount';
+      amtInput.type = 'text';
+      amtInput.inputMode = 'numeric';
+      amtInput.placeholder = '0';
+      amtInput.maxLength = 13;
+      amtInput.value = item.amount ? fmtComma(item.amount) : '';
+      amtInput.setAttribute('data-testid', 'fixed-amount');
+      amtInput.setAttribute('aria-label', (item.name || '고정비') + ' 금액');
+      amtInput.setAttribute('autocomplete', 'off');
+      var won = document.createElement('span');
+      won.className = 'won-sm';
+      won.textContent = '원';
+      amtWrap.appendChild(amtInput);
+      amtWrap.appendChild(won);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'row-del';
+      del.setAttribute('data-testid', 'fixed-delete');
+      del.setAttribute('data-action', 'delete');
+      del.setAttribute('aria-label', (item.name || '고정비') + ' 삭제');
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+      li.appendChild(ico);
+      li.appendChild(nameInput);
+      li.appendChild(amtWrap);
+      li.appendChild(del);
+      elFixedList.appendChild(li);
+    });
+  }
+
+  elFixedList.addEventListener('input', function (ev) {
+    var t = ev.target;
+    var li = t.closest ? t.closest('li[data-id]') : null;
+    if (!li) return;
+    var item = findFixed(li.getAttribute('data-id'));
+    if (!item) return;
+    if (t.classList.contains('fixed-name')) {
+      item.name = t.value.replace(/\s+/g, ' ').slice(0, 12);
+      save();
+    } else if (t.classList.contains('fixed-amount')) {
+      item.amount = formatMoneyField(t);
+      save();
+      recalc();
+    }
+  });
+  elFixedList.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t.classList.contains('fixed-name')) return;
+    var li = t.closest('li[data-id]');
+    if (!li) return;
+    var item = findFixed(li.getAttribute('data-id'));
+    if (!item) return;
+    if (!t.value.trim()) {
+      item.name = '고정비';
+      t.value = '고정비';
+      save();
+    }
+    // 이름에 맞춰 카테고리 아이콘도 갱신
+    var ico = li.querySelector('.cat-ico');
+    if (ico) {
+      var cat = catOf(item.name);
+      ico.className = 'cat-ico ' + cat.cls;
+      ico.innerHTML = iconSvg(cat.icon);
+    }
+  });
+  elFixedList.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-action="delete"]') : null;
+    if (!btn) return;
+    // 더블탭 보호: 같은 자리에서 이어지는 두 번째 탭(ev.detail > 1)은 삭제하지 않는다
+    // (목록이 다시 그려지며 다음 행의 삭제 버튼이 같은 자리로 올라와 연속 삭제되는 것을 막음)
+    if (ev.detail > 1) return;
+    var li = btn.closest('li[data-id]');
+    if (!li) return;
+    var id = li.getAttribute('data-id');
+    state.fixed = state.fixed.filter(function (f) { return f.id !== id; });
+    save();
+    renderFixedList();
+    recalc();
+    showToast('고정비 항목을 삭제했어요');
+  });
+
+  function updateAddFixedState() {
+    elBtnAddFixed.disabled = elFixedNameInput.value.trim().length === 0 && elFixedAmountInput.value.trim().length === 0;
+  }
+  elFixedNameInput.addEventListener('input', updateAddFixedState);
+  elFixedAmountInput.addEventListener('input', function () {
+    formatMoneyField(elFixedAmountInput);
+    updateAddFixedState();
+  });
+  elFixedForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = elFixedNameInput.value.replace(/\s+/g, ' ').trim().slice(0, 12);
+    var amount = parseDigits(elFixedAmountInput.value);
+    if (!name && !amount) return;
+    state.fixed.push({ id: makeId(), name: name || '고정비', amount: amount });
+    save();
+    elFixedNameInput.value = '';
+    elFixedAmountInput.value = '';
+    updateAddFixedState();
+    renderFixedList();
+    recalc();
+    showToast('고정비 항목을 추가했어요');
+  });
+
+  // ---------- 계산 ----------
+  function fmtMonths(m) {
+    if (m >= 1200) return '100년 이상';
+    if (m < 12) return m + '개월';
+    var y = Math.floor(m / 12);
+    var r = m % 12;
+    return r === 0 ? y + '년' : y + '년 ' + r + '개월';
+  }
+
+  function setDonutSeg(el, pct, startPct) {
+    var len = Math.max(0, Math.min(100, pct)) / 100 * DONUT_C;
+    var gap = len > 4 ? 2.4 : 0;
+    var shown = Math.max(0, len - gap);
+    el.setAttribute('stroke-dasharray', shown.toFixed(2) + ' ' + (DONUT_C - shown).toFixed(2));
+    el.setAttribute('stroke-dashoffset', (-(startPct / 100 * DONUT_C)).toFixed(2));
+  }
+
+  function recalc() {
+    var income = state.income;
+    var fTotal = fixedTotal();
+    var expense = fTotal + state.variable;
+    var remaining = income - expense;
+    var fixedRatio = income > 0 ? (fTotal / income) * 100 : 0;
+    var savingRate = income > 0 ? (remaining / income) * 100 : 0;
+
+    elFixedTotalChip.textContent = fmtWon(fTotal);
+    elRemaining.textContent = fmtSignedWon(remaining);
+    elRemaining.classList.toggle('neg', remaining < 0);
+    elFixedRatio.textContent = income > 0 ? Math.round(fixedRatio) + '%' : '0%';
+    elSavingRate.textContent = income > 0 ? Math.round(savingRate) + '%' : '0%';
+
+    // 막대 비율: 수입과 지출 중 큰 값을 기준으로 3구간을 100% 안에 맞춤
+    var denom = Math.max(income, expense, 1);
+    var wFixed = (fTotal / denom) * 100;
+    var wVar = (state.variable / denom) * 100;
+    var wLeft = remaining > 0 ? (remaining / denom) * 100 : 0;
+    elBarFixed.style.width = wFixed.toFixed(2) + '%';
+    elBarVar.style.width = wVar.toFixed(2) + '%';
+    elBarLeft.style.width = wLeft.toFixed(2) + '%';
+    elLegendFixed.textContent = fmtWon(fTotal);
+    elLegendVar.textContent = fmtWon(state.variable);
+    elLegendLeft.textContent = fmtSignedWon(remaining);
+
+    // 도넛 차트(순수 SVG): 고정비 → 변동비 → 남는 돈 순서로 이어 그리기
+    setDonutSeg(elDonutFixed, wFixed, 0);
+    setDonutSeg(elDonutVar, wVar, wFixed);
+    setDonutSeg(elDonutLeft, wLeft, wFixed + wVar);
+    elDonutPct.textContent = income > 0 ? Math.round(savingRate) + '%' : '0%';
+
+    if (income <= 0) {
+      elSummaryNote.textContent = '월 세후 수령액을 입력하면 바로 계산돼요.';
+    } else if (remaining < 0) {
+      elSummaryNote.textContent = '지출이 수입보다 ' + fmtWon(-remaining) + ' 많아요. 고정비나 변동비를 줄여 보세요.';
+    } else if (remaining === 0) {
+      elSummaryNote.textContent = '이번 달은 들어온 돈을 모두 쓰는 계산이에요.';
+    } else {
+      var note = '수입의 ' + Math.round(savingRate) + '%가 남아요.';
+      if (fixedRatio > 50) note += ' 고정비 비중이 50%를 넘어 매달 부담이 커질 수 있어요.';
+      elSummaryNote.textContent = note;
+    }
+
+    recalcDetail(income, fTotal, expense, remaining, fixedRatio);
+  }
+
+  function recalcDetail(income, fTotal, expense, remaining, fixedRatio) {
+    var goalAmount = expense * state.goalMonths;
+    elMonthlyExpense.textContent = fmtWon(expense);
+    elGoalAmount.textContent = fmtWon(goalAmount);
+    elGoalMonthsLabel.textContent = String(state.goalMonths);
+
+    elGoalSeg.querySelectorAll('button[data-months]').forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-months'), 10) === state.goalMonths;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    var monthlySaving = state.savingManual === null ? Math.max(remaining, 0) : state.savingManual;
+    if (document.activeElement !== elSavingInput) {
+      elSavingInput.value = monthlySaving > 0 ? fmtComma(monthlySaving) : '';
+    }
+    if (state.savingManual === null) {
+      elSavingHint.textContent = '남는 돈을 그대로 자동 반영하고 있어요.';
+      elBtnSavingAuto.hidden = true;
+    } else {
+      elSavingHint.textContent = '직접 입력한 금액으로 계산하고 있어요.';
+      elBtnSavingAuto.hidden = false;
+    }
+
+    if (expense <= 0) {
+      elGoalResult.textContent = '수입과 지출을 먼저 입력해 주세요.';
+      elGoalSub.textContent = '';
+      elGoalResult.removeAttribute('data-months');
+    } else if (monthlySaving <= 0) {
+      elGoalResult.textContent = '매달 모을 돈이 없어 목표 기간을 계산할 수 없어요.';
+      elGoalSub.textContent = '지출을 줄이거나 모을 금액을 늘려 보세요.';
+      elGoalResult.removeAttribute('data-months');
+    } else {
+      var months = Math.ceil(goalAmount / monthlySaving);
+      elGoalResult.setAttribute('data-months', String(months));
+      elGoalResult.textContent = '목표까지 ' + fmtMonths(months);
+      elGoalSub.textContent = '매달 ' + fmtWon(monthlySaving) + '씩 모으면 ' + fmtMonths(months) + ' 뒤에 ' + fmtWon(goalAmount) + '을 모아요.';
+    }
+
+    var tips = [];
+    if (income > 0) {
+      tips.push('고정비 비중은 수입의 ' + Math.round(fixedRatio) + '%예요. ' + (fixedRatio > 50 ? '50%를 넘으면 매달 부담이 커질 수 있어요.' : '50% 이하라 비교적 여유가 있어요.'));
+    }
+    tips.push('비상금은 보통 월 생활비의 3~6개월치를 목표로 해요.');
+    if (income > 0) {
+      tips.push(remaining > 0 ? '남는 돈의 일부를 먼저 비상금으로 떼어 두는 습관이 좋아요.' : '남는 돈이 없으면 비상금을 모으기 어려워요. 지출부터 점검해 보세요.');
+    }
+    elTips.innerHTML = '';
+    tips.forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      elTips.appendChild(li);
+    });
+  }
+
+  // ---------- 비상금 목표 개월 ----------
+  elGoalSeg.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-months]') : null;
+    if (!btn) return;
+    var m = parseInt(btn.getAttribute('data-months'), 10);
+    if (GOAL_OPTIONS.indexOf(m) === -1) return;
+    state.goalMonths = m;
+    save();
+    recalc();
+  });
+
+  elSavingInput.addEventListener('input', function () {
+    var num = formatMoneyField(elSavingInput);
+    state.savingManual = num;
+    save();
+    // 직접 입력 중에는 커서가 튀지 않도록 입력칸 값을 덮어쓰지 않고 계산만 갱신
+    recalcDetail(state.income, fixedTotal(), fixedTotal() + state.variable, state.income - fixedTotal() - state.variable, state.income > 0 ? (fixedTotal() / state.income) * 100 : 0);
+  });
+  elBtnSavingAuto.addEventListener('click', function () {
+    state.savingManual = null;
+    save();
+    recalc();
+    showToast('남는 돈 자동 계산으로 되돌렸어요');
+  });
+
+  // ---------- 상세 결과 열기 + 광고 슬롯 미리보기 ----------
+  function revealDetail() {
+    detailOpen = true;
+    elDetailSection.hidden = false;
+    elDetailGate.hidden = true;
+    recalc();
+  }
+  function openAdModal() {
+    elAdStub.hidden = true;
+    elAdProgressBar.style.width = '0%';
+    elBtnWatchAd.hidden = false;
+    elBtnWatchAd.disabled = false;
+    elBtnSkipAd.hidden = false;
+    elAdModal.hidden = false;
+    sheetOpenedAt = Date.now();
+  }
+  function stopAdTimer() { if (adTimer) { clearInterval(adTimer); adTimer = null; } }
+  function closeAdModal() { stopAdTimer(); elAdModal.hidden = true; }
+
+  elBtnShowDetail.addEventListener('click', openAdModal);
+  elBtnCloseAd.addEventListener('click', closeAdModal);
+  elAdModal.addEventListener('click', function (ev) { if (ev.target === elAdModal && backdropAllowed()) closeAdModal(); });
+  elBtnSkipAd.addEventListener('click', function () {
+    closeAdModal();
+    revealDetail();
+    showToast('상세 결과를 열었어요');
+  });
+  elBtnWatchAd.addEventListener('click', function () {
+    if (adTimer) return;
+    elBtnWatchAd.hidden = true;
+    elBtnSkipAd.hidden = true;
+    elAdStub.hidden = false;
+    var start = Date.now();
+    adTimer = setInterval(function () {
+      var p = Math.min(1, (Date.now() - start) / AD_PREVIEW_MS);
+      elAdProgressBar.style.width = Math.round(p * 100) + '%';
+      if (p >= 1) {
+        stopAdTimer();
+        closeAdModal();
+        revealDetail();
+        showToast('광고 시청 완료 · 상세 결과를 열었어요');
+      }
+    }, 40);
+  });
+
+  // ---------- 초기화 ----------
+  elBtnResetData.addEventListener('click', function () { elConfirmModal.hidden = false; sheetOpenedAt = Date.now(); });
+  elBtnCancelReset.addEventListener('click', function (ev) { if (ev.detail > 1) return; elConfirmModal.hidden = true; });
+  elConfirmModal.addEventListener('click', function (ev) { if (ev.target === elConfirmModal && backdropAllowed()) elConfirmModal.hidden = true; });
+  elBtnConfirmReset.addEventListener('click', function () {
+    state = defaultState();
+    detailOpen = false;
+    save();
+    elIncome.value = '';
+    elVariable.value = '';
+    elFixedNameInput.value = '';
+    elFixedAmountInput.value = '';
+    elSavingInput.value = '';
+    elDetailSection.hidden = true;
+    elDetailGate.hidden = false;
+    closeAdModal();
+    elConfirmModal.hidden = true;
+    updateAddFixedState();
+    renderFixedList();
+    recalc();
+    showToast('모든 입력값을 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elAdModal.hidden) { closeAdModal(); return; }
+    if (!elConfirmModal.hidden) elConfirmModal.hidden = true;
+  });
+
+  // ---------- 시작 ----------
+  elIncome.value = state.income ? fmtComma(state.income) : '';
+  elVariable.value = state.variable ? fmtComma(state.variable) : '';
+  renderFixedList();
+  updateAddFixedState();
+  recalc();
+})();
+</script>
+
+<!--
+  [실제 앱인토스(SDK) 연동 위치 메모 - 실행되지 않는 안내 주석]
+  1) 상세 결과 보기 전 전면 광고: @apps-in-toss/web-framework 의 loadFullScreenAd / showFullScreenAd
+     - 상세 버튼을 누르기 전(또는 화면 진입 시) loadFullScreenAd({ options:{ adGroupId:'콘솔 발급 ID' }, onEvent(e){ if (e.type==='loaded') ... }, onError })
+     - 버튼을 누르면 showFullScreenAd({ options:{ adGroupId: 같은 ID }, onEvent(e){ if (e.type==='dismissed' || e.type==='userEarnedReward') revealDetail(); }, onError(){ revealDetail(); } })
+     - 광고 실패·재고 부족(1003)·제한 지면(1005)에서도 상세 결과는 그대로 열 수 있어야 함(광고 없이 보기 버튼 유지)
+  2) 배너 광고: TossAds.initialize() 후 TossAds.attachBanner('콘솔 발급 배너 광고 그룹 ID', '#bannerSlotBody', { theme:'auto', tone:'blackAndWhite', variant:'card', callbacks:{ onNoFill(){ /* 광고 영역 숨김 */ } } })
+     - 개발 중 테스트 배너 ID: 'ait-ad-test-banner-id'
+-->
+</body>
+</html>
