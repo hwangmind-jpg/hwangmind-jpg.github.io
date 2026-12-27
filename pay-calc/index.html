@@ -358,12 +358,13 @@
     <ul class="tips" id="tips" data-testid="tips"></ul>
   </section>
 
-  <!-- 배너 광고 슬롯 미리보기: 실제 연동 시 TossAds.initialize() 후 TossAds.attachBanner(adGroupId, '#bannerSlotBody', {...}) 로 부착 -->
+  <!-- [와플 등록용 정리] 앱인토스 SDK 광고 슬롯 미리보기 배너는 제거했습니다. 와플 SDK가 자체 광고를 처리합니다.
   <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
     <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
     <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 결과 아래)</div>
     <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 계산기는 그대로 동작해요.</div>
   </section>
+  -->
 
   <p class="disclaimer">이 계산기는 단순 참고용 가계 계산기이며 세무·재무·투자 자문을 대체하지 않습니다. 입력한 값은 이 기기에만 저장돼요.</p>
 </div>
@@ -372,7 +373,7 @@
 <div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-handle"></div>
-    <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <!-- [와플 등록용 정리] 앱인토스 SDK 배지 제거: <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div> -->
     <h2 class="sheet-title" id="adTitle">상세 결과를 보기 전에</h2>
     <p class="sheet-sub">전면 광고 미리보기예요. 실제 앱에서는 상세 결과로 넘어가기 전에 광고를 미리 불러 두고(loadFullScreenAd) 화면에 보여줘요(showFullScreenAd). 광고 없이 바로 볼 수도 있어요.</p>
     <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
@@ -957,5 +958,6 @@
   2) 배너 광고: TossAds.initialize() 후 TossAds.attachBanner('콘솔 발급 배너 광고 그룹 ID', '#bannerSlotBody', { theme:'auto', tone:'blackAndWhite', variant:'card', callbacks:{ onNoFill(){ /* 광고 영역 숨김 */ } } })
      - 개발 중 테스트 배너 ID: 'ait-ad-test-banner-id'
 -->
+<script src="https://waffleweb.co/sdk.js" async></script>
 </body>
 </html>

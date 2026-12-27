@@ -294,12 +294,13 @@
     </form>
   </section>
 
-  <!-- 배너 광고 슬롯 미리보기: 실제 연동 시 아래 div를 비운 뒤 TossAds.initialize() 후 TossAds.attachBanner(adGroupId, '#bannerSlotBody', {theme:'auto', tone:'blackAndWhite', variant:'card'}) 로 부착합니다. -->
+  <!-- [와플 등록용 정리] 앱인토스 SDK 광고 슬롯 미리보기 배너는 제거했습니다. 와플 SDK가 자체 광고를 처리합니다.
   <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
     <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
     <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 화면 하단)</div>
     <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 타이머와 루틴은 그대로 동작해요.</div>
   </section>
+  -->
 
   <p class="disclaimer">이 앱은 공부·생활 기록을 돕는 참고용 타이머예요. 입력한 내용은 이 기기에만 저장되며, 집중 시간이나 성적을 보장하지 않아요.</p>
 </div>
@@ -320,7 +321,7 @@
 <div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-handle"></div>
-    <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <!-- [와플 등록용 정리] 앱인토스 SDK 배지 제거: <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div> -->
     <h2 class="sheet-title" id="adTitle">리워드 광고로 테마 열기</h2>
     <p class="sheet-sub" id="adDesc">광고를 끝까지 보면 선택한 테마가 잠금 해제돼요. 실제 앱에서는 리워드 광고의 userEarnedReward 이벤트가 왔을 때만 해제되도록 연동해요.</p>
     <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
@@ -945,5 +946,6 @@
      - 광고를 못 불러오면(onNoFill / 실패) #bannerSlotBody를 숨겨 빈 공간이 남지 않게 함
   3) 개발 중에는 테스트용 배너 ID('ait-ad-test-banner-id')로 먼저 확인할 수 있음.
 -->
+<script src="https://waffleweb.co/sdk.js" async></script>
 </body>
 </html>

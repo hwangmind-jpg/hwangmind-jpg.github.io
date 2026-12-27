@@ -343,12 +343,13 @@
     <p class="week-summary" id="monthlyNote" data-testid="monthly-note"></p>
   </section>
 
-  <!-- 배너 광고 슬롯 미리보기: 실제 연동 시 TossAds.initialize() 후 TossAds.attachBanner(adGroupId, '#bannerSlotBody', {...}) 로 부착 -->
+  <!-- [와플 등록용 정리] 앱인토스 SDK 광고 슬롯 미리보기 배너는 제거했습니다. 와플 SDK가 자체 광고를 처리합니다.
   <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
     <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
     <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 기록 아래)</div>
     <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 기록 기능은 그대로 동작해요.</div>
   </section>
+  -->
 
   <p class="disclaimer">개인 생활 기록 수첩이며 의료 진단·처방·진료를 대체하지 않습니다. 복약·건강에 대한 판단은 의사·약사와 상담하세요. 입력한 기록은 이 기기에만 저장돼요.</p>
   <button class="text-btn danger" id="btnResetData" data-testid="btn-reset-data" type="button">기록 전체 초기화</button>
@@ -358,7 +359,7 @@
 <div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-handle"></div>
-    <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
+    <!-- [와플 등록용 정리] 앱인토스 SDK 배지 제거: <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div> -->
     <h2 class="sheet-title" id="adTitle">이번 달 요약을 보기 전에</h2>
     <p class="sheet-sub">리워드 광고 미리보기예요. 실제 앱에서는 광고를 끝까지 본(userEarnedReward) 경우에 월간 요약을 열어 줘요. 광고 없이도 바로 볼 수 있어요.</p>
     <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
@@ -1003,5 +1004,6 @@
      - 개발 중 테스트 배너 ID: 'ait-ad-test-banner-id'
   3) 글씨 크기는 '더 크게'에서도 390px 화면을 넘치지 않도록 확인했고, 토스 앱의 라이트 모드 기준으로 설계함(시스템 다크모드도 지원).
 -->
+<script src="https://waffleweb.co/sdk.js" async></script>
 </body>
 </html>
