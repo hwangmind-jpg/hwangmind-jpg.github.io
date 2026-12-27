@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eff0ec">
+<title>외주 견적 계산기</title>
+<style>
+  :root{
+    --bg:#eff0ec; --card:#ffffff; --card-2:#f4f3ee; --line:#e0ded4; --line-strong:#c4c1b4;
+    --text:#16201d; --text-2:#45524d; --text-3:#5d6b65;
+    --accent:#b4522a; --accent-strong:#8f3d1b; --accent-weak:#fbeadf; --on-accent:#ffffff;
+    --green:#1f5f4a; --green-strong:#164737; --green-weak:#e2f0ea; --on-green:#ffffff;
+    --gold:#8a5f12; --gold-strong:#6c4a0c; --gold-weak:#f8eed6;
+    --hero:#1c2825; --hero-2:#23443a;
+    --on-hero:#ffffff; --on-hero-2:#c9d6d0; --on-hero-3:#a7b8b1;
+    --hero-bg:linear-gradient(150deg,#27463c 0%,#1c2825 68%);
+    --c-plan:#e3b04b; --c-prod:#58b894; --c-rev:#e07850; --c-rush:#d9c9a8;
+    --danger:#a5283a;
+    --shadow:0 1px 2px rgba(22,32,29,.05), 0 12px 28px rgba(22,32,29,.07);
+    --sheet-shadow:0 -12px 40px rgba(12,20,18,.3);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c100f; --card:#151c19; --card-2:#1c2622; --line:#28332e; --line-strong:#3a4a43;
+      --text:#eef2ef; --text-2:#b6c3bd; --text-3:#93a39c;
+      --accent:#f0895c; --accent-strong:#ffb18d; --accent-weak:#3a2318; --on-accent:#2a1408;
+      --green:#5cc39c; --green-strong:#8ee0c0; --green-weak:#123028; --on-green:#052018;
+      --gold:#e3b45c; --gold-strong:#f3d08a; --gold-weak:#33280f;
+      --hero:#16211d; --hero-2:#1d3a31;
+      --on-hero:#ffffff; --on-hero-2:#c3d2cb; --on-hero-3:#9fb3ab;
+      --hero-bg:linear-gradient(150deg,#21443a 0%,#141e1b 70%);
+      --c-plan:#e3b04b; --c-prod:#58b894; --c-rev:#e07850; --c-rush:#d9c9a8;
+      --danger:#ff8f9d;
+      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere; min-height:100vh;
+  }
+  button, input{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 18px calc(36px + env(safe-area-inset-bottom)); }
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#8f3d1b,#cf7a3c); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 6px 14px rgba(143,61,27,.28); }
+  .brand-text{ min-width:0; }
+  .brand-name{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; line-height:1.25; }
+  .brand-sub{ margin:1px 0 0; font-size:.78rem; font-weight:600; color:var(--text-2); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn{ flex:0 0 auto; min-height:44px; min-width:56px; padding:0 13px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.86rem; font-weight:700; box-shadow:var(--shadow); }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .card{ background:var(--card); border-radius:22px; padding:18px 16px 16px; margin-top:12px; box-shadow:var(--shadow); border:1px solid var(--line); }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .card-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .pill{ font-size:.78rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:5px 10px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  /* ---------- HERO (charcoal / deep green studio estimate) ---------- */
+  .hero{
+    margin-top:10px; padding:20px 18px 18px; border-radius:26px; color:var(--on-hero);
+    background-color:var(--hero); background-image:var(--hero-bg);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 16px 34px rgba(20,30,27,.28);
+  }
+  .hero-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hero-label{ display:flex; align-items:center; gap:6px; font-size:.84rem; font-weight:700; color:var(--on-hero-2); }
+  .vat-tag{ flex:0 0 auto; font-size:.76rem; font-weight:800; color:#f3c57e; background:rgba(227,176,75,.14); border:1px solid rgba(227,176,75,.38); padding:5px 10px; border-radius:999px; white-space:nowrap; }
+  .range-line{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .range-min, .range-max{ font-size:1.72rem; font-weight:800; letter-spacing:-0.03em; line-height:1.2; white-space:nowrap; }
+  .range-min{ color:#f3c57e; }
+  .range-max{ color:#ffffff; }
+  .range-sep{ font-size:1.2rem; font-weight:700; color:var(--on-hero-3); }
+  .range-sub{ margin:6px 0 0; font-size:.82rem; color:var(--on-hero-2); line-height:1.45; }
+  .hero-note{ margin:4px 0 0; font-size:.8rem; color:var(--on-hero-3); line-height:1.45; }
+
+  .hero-stats{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:14px; }
+  .stat{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:10px 6px; text-align:center; min-width:0; }
+  .stat-label{ display:block; font-size:.68rem; font-weight:700; color:var(--on-hero-2); white-space:nowrap; }
+  .stat b{ display:block; margin-top:3px; font-size:.84rem; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums; line-height:1.3; }
+
+  .comp{ margin-top:14px; padding:14px 13px 13px; border-radius:18px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); }
+  .comp-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:.82rem; font-weight:800; color:#ffffff; }
+  .comp-note{ font-size:.74rem; font-weight:700; color:var(--on-hero-2); }
+  .comp-bar{ display:block; width:100%; height:12px; margin-top:9px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,.14); }
+  .comp-seg{ transition:width .2s ease; }
+  .comp-plan{ fill:var(--c-plan); }
+  .comp-prod{ fill:var(--c-prod); }
+  .comp-rev{ fill:var(--c-rev); }
+  .comp-rush{ fill:var(--c-rush); }
+  .comp-legend{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; }
+  .comp-legend li{ display:flex; align-items:center; gap:6px; min-width:0; font-size:.8rem; font-weight:700; color:var(--on-hero-2); }
+  .comp-legend li b{ margin-left:auto; color:#ffffff; font-weight:800; font-variant-numeric:tabular-nums; }
+  .dot{ display:inline-block; flex:0 0 auto; width:10px; height:10px; border-radius:50%; }
+  .dot-plan{ background:var(--c-plan); }
+  .dot-prod{ background:var(--c-prod); }
+  .dot-rev{ background:var(--c-rev); }
+  .dot-rush{ background:var(--c-rush); }
+
+  /* ---------- CHIPS / SEG / STEPPER ---------- */
+  .type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .type-chip{ display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:66px; padding:11px 12px; border-radius:16px; border:1.5px solid var(--line); background:var(--card); text-align:left; transition:border-color .15s ease, background .15s ease, transform .1s ease; }
+  .type-chip:active{ transform:scale(.98); }
+  .type-name{ font-size:.92rem; font-weight:800; color:var(--text); letter-spacing:-0.02em; }
+  .type-meta{ font-size:.74rem; font-weight:600; color:var(--text-2); line-height:1.35; }
+  .type-chip.active{ border-color:var(--accent); background:var(--accent-weak); }
+  .type-chip.active .type-name{ color:var(--accent-strong); }
+  .type-chip.active .type-meta{ color:var(--accent-strong); }
+
+  .stepper{ display:flex; align-items:center; gap:8px; }
+  .step-btn{ flex:0 0 auto; width:52px; height:52px; border-radius:16px; border:1.5px solid var(--line-strong); background:var(--card-2); color:var(--text); font-size:1.5rem; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; }
+  .step-btn:active{ transform:scale(.95); background:var(--accent-weak); border-color:var(--accent); color:var(--accent-strong); }
+  .qty-field{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; justify-content:center; gap:5px; border:1.5px solid var(--line-strong); border-radius:16px; background:var(--card); padding:0 10px; min-height:52px; }
+  .qty-field:focus-within{ border-color:var(--accent); outline:2px solid var(--accent); outline-offset:-2px; }
+  .qty-input{ flex:0 1 100px; min-width:0; width:100px; border:0; background:transparent; outline:none; text-align:right; font-size:1.6rem; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; padding:0; min-height:48px; }
+  .qty-unit{ flex:0 0 auto; font-size:.86rem; font-weight:700; color:var(--text-2); white-space:nowrap; }
+  .field-hint{ margin:10px 2px 0; font-size:.79rem; color:var(--text-2); line-height:1.45; }
+
+  .seg{ display:flex; gap:4px; padding:4px; border-radius:16px; background:var(--card-2); border:1px solid var(--line); }
+  .seg-btn{ flex:1 1 0; min-width:0; min-height:50px; padding:4px 2px; border:0; border-radius:12px; background:transparent; color:var(--text-2); font-size:.9rem; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; white-space:nowrap; transition:background .15s ease; }
+  .seg-btn small{ font-size:.68rem; font-weight:700; color:var(--text-3); }
+  .seg-btn.active{ background:var(--accent); color:var(--on-accent); box-shadow:0 5px 12px rgba(180,82,42,.22); }
+  .seg-btn.active small{ color:var(--on-accent); }
+  .seg-btn:active{ transform:scale(.97); }
+  .seg-5 .seg-btn{ font-size:.86rem; min-height:48px; padding:4px 0; }
+
+  .vat-row{ display:flex; align-items:center; gap:12px; }
+  .vat-text{ flex:1 1 auto; min-width:0; }
+  .vat-title{ font-size:.98rem; font-weight:800; }
+  .vat-desc{ margin-top:2px; font-size:.79rem; color:var(--text-2); line-height:1.4; }
+  .switch{ position:relative; flex:0 0 auto; width:60px; height:44px; border:0; background:transparent; padding:0; }
+  .switch::before{ content:''; position:absolute; left:4px; right:4px; top:50%; transform:translateY(-50%); height:30px; border-radius:999px; background:var(--line-strong); transition:background .18s ease; }
+  .switch-thumb{ position:absolute; top:50%; left:7px; width:24px; height:24px; border-radius:50%; background:#ffffff; transform:translateY(-50%); box-shadow:0 2px 5px rgba(0,0,0,.22); transition:left .18s ease; }
+  .switch[aria-checked="true"]::before{ background:var(--accent); }
+  .switch[aria-checked="true"] .switch-thumb{ left:29px; }
+  @media (prefers-color-scheme: dark){ .switch-thumb{ background:#eef2ef; } }
+
+  /* ---------- BREAKDOWN ---------- */
+  .kv-list{ margin:0; padding:0; }
+  .kv{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .kv dt{ font-size:.88rem; font-weight:600; color:var(--text-2); line-height:1.4; }
+  .kv dt small{ display:block; margin-top:1px; font-size:.74rem; font-weight:600; color:var(--text-3); font-variant-numeric:tabular-nums; }
+  .kv dd{ margin:0; flex:0 0 auto; font-size:1rem; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .kv-total{ border-bottom-color:var(--line-strong); }
+  .kv-total dt{ color:var(--text); font-weight:800; }
+  .kv-total dd{ font-size:1.14rem; color:var(--accent-strong); }
+  .kv-final dt{ color:var(--text); font-weight:800; }
+  .kv-final dd{ color:var(--text); }
+  .breakdown-note{ margin:10px 2px 0; font-size:.78rem; color:var(--text-2); line-height:1.5; }
+
+  .btn{ min-height:48px; border-radius:15px; border:0; font-weight:800; font-size:.98rem; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s ease; }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background:var(--accent); color:var(--on-accent); box-shadow:0 8px 18px rgba(180,82,42,.22); }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-block{ display:flex; width:100%; margin-top:14px; }
+  .btn-lg{ min-height:54px; font-size:1rem; }
+
+  /* ---------- B2B ---------- */
+  .b2b-card{ margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--accent-weak); border:1px solid var(--line); }
+  .b2b-title{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .b2b-desc{ margin:8px 0 0; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+  .b2b-link{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:50px; margin-top:14px; border-radius:14px; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:.95rem; text-decoration:none; padding:0 14px; text-align:center; }
+  .b2b-link:active{ transform:scale(.98); }
+  .b2b-note{ margin:10px 0 0; font-size:.78rem; color:var(--text-2); line-height:1.5; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.8rem; color:var(--text-2); line-height:1.55; }
+
+  /* ---------- SHEET / TOAST ---------- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(10,18,16,.58); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:26px 26px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.14rem; font-weight:800; letter-spacing:-0.02em; }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#1b2724; color:#ffffff; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  @media (prefers-color-scheme: dark){ .toast{ background:#eef2ef; color:#16201d; } }
+
+  @media (max-width: 359px){
+    .app{ padding-left:14px; padding-right:14px; }
+    .hero{ padding:16px 14px 15px; }
+    .range-min, .range-max{ font-size:1.42rem; }
+    .card{ padding:16px 13px 14px; }
+    .type-chip{ padding:10px; }
+    .type-name{ font-size:.88rem; }
+    .stat b{ font-size:.78rem; }
+    .brand-sub{ font-size:.72rem; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3"></rect><path d="M8.5 7.5h7"></path><path d="M8.5 12h2.2"></path><path d="M13.3 12h2.2"></path><path d="M8.5 16.4h2.2"></path><path d="M13.3 16.4h2.2"></path></svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-name">외주 견적 계산기</h1>
+        <p class="brand-sub">작업 분량·일정으로 예상 비용 계산</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnResetData" data-testid="btn-reset-data" type="button" aria-label="견적 설정 전체 초기화">초기화</button>
+  </header>
+
+  <section class="hero" id="heroCard" aria-live="polite" aria-label="예상 견적 구간 요약">
+    <div class="hero-top">
+      <div class="hero-label">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16"></path><path d="M4 12h16"></path><path d="M4 16.5h9"></path></svg>
+        예상 견적 구간
+      </div>
+      <span class="vat-tag" id="vatTag" data-testid="vat-tag">부가세 별도</span>
+    </div>
+    <div class="range-line">
+      <span class="range-min" id="rangeMin" data-testid="range-min">0원</span>
+      <span class="range-sep" aria-hidden="true">~</span>
+      <span class="range-max" id="rangeMax" data-testid="range-max">0원</span>
+    </div>
+    <p class="range-sub" id="rangeSub" data-testid="range-sub">부가세 포함 시 0원 ~ 0원</p>
+    <p class="hero-note" id="heroNote" data-testid="hero-note">분량을 입력하면 견적이 계산돼요.</p>
+
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-label">작업 일수</span><b id="daysValue" data-testid="days-value">0일</b></div>
+      <div class="stat"><span class="stat-label">선택 분량</span><b id="qtyValue" data-testid="qty-value">10페이지</b></div>
+      <div class="stat"><span class="stat-label">기본 단가</span><b id="unitValue" data-testid="unit-value">40,000원</b></div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><span>구성 비중</span><span class="comp-note" id="compNote" data-testid="comp-note">제작 중심</span></div>
+      <svg class="comp-bar" id="compBar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <rect class="comp-seg comp-plan" id="segPlan" data-testid="seg-plan" data-pct="20" x="0" y="0" width="20" height="10"></rect>
+        <rect class="comp-seg comp-prod" id="segProd" data-testid="seg-prod" data-pct="72" x="20" y="0" width="72" height="10"></rect>
+        <rect class="comp-seg comp-rev" id="segRev" data-testid="seg-rev" data-pct="8" x="92" y="0" width="8" height="10"></rect>
+        <rect class="comp-seg comp-rush" id="segRush" data-testid="seg-rush" data-pct="0" x="100" y="0" width="0" height="10"></rect>
+      </svg>
+      <ul class="comp-legend" aria-label="견적 구성 비중">
+        <li><i class="dot dot-plan" aria-hidden="true"></i><span>기획</span><b id="pctPlan" data-testid="pct-plan">20%</b></li>
+        <li><i class="dot dot-prod" aria-hidden="true"></i><span>제작</span><b id="pctProd" data-testid="pct-prod">72%</b></li>
+        <li><i class="dot dot-rev" aria-hidden="true"></i><span>수정</span><b id="pctRev" data-testid="pct-rev">8%</b></li>
+        <li><i class="dot dot-rush" aria-hidden="true"></i><span>급행</span><b id="pctRush" data-testid="pct-rush">0%</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" aria-label="작업 유형">
+    <div class="card-head">
+      <h2 class="card-title">작업 유형</h2>
+      <span class="pill" id="typeHint" data-testid="type-hint">문서·제안서</span>
+    </div>
+    <div class="type-grid" id="typeGrid" role="group" aria-label="작업 유형 선택">
+      <button class="type-chip active" type="button" data-type="doc" data-testid="type-doc" aria-pressed="true">
+        <span class="type-name">문서·제안서</span>
+        <span class="type-meta">페이지당 40,000원</span>
+      </button>
+      <button class="type-chip" type="button" data-type="design" data-testid="type-design" aria-pressed="false">
+        <span class="type-name">디자인·상세페이지</span>
+        <span class="type-meta">건당 180,000원</span>
+      </button>
+      <button class="type-chip" type="button" data-type="web" data-testid="type-web" aria-pressed="false">
+        <span class="type-name">웹·자동화</span>
+        <span class="type-meta">화면당 320,000원</span>
+      </button>
+      <button class="type-chip" type="button" data-type="trans" data-testid="type-trans" aria-pressed="false">
+        <span class="type-name">번역·현지화</span>
+        <span class="type-meta">1,000자당 22,000원</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="작업 분량">
+    <div class="card-head">
+      <h2 class="card-title">작업 분량</h2>
+      <span class="pill" id="unitLabel" data-testid="unit-label">페이지</span>
+    </div>
+    <div class="stepper">
+      <button class="step-btn" id="btnQtyMinus" data-testid="btn-qty-minus" type="button" aria-label="분량 줄이기">−</button>
+      <div class="qty-field">
+        <input class="qty-input" id="qtyInput" data-testid="qty-input" inputmode="numeric" autocomplete="off" maxlength="4" value="10" aria-label="작업 분량">
+        <span class="qty-unit" id="qtyUnit" data-testid="qty-unit">페이지</span>
+      </div>
+      <button class="step-btn" id="btnQtyPlus" data-testid="btn-qty-plus" type="button" aria-label="분량 늘리기">+</button>
+    </div>
+    <p class="field-hint" id="qtyHint" data-testid="qty-hint">− / + 버튼으로 조정하거나 직접 입력하세요 (최대 300페이지).</p>
+  </section>
+
+  <section class="card" aria-label="난이도">
+    <div class="card-head">
+      <h2 class="card-title">난이도</h2>
+      <span class="pill" id="diffHint" data-testid="diff-hint">기본 ×1.0</span>
+    </div>
+    <div class="seg" id="diffSeg" role="group" aria-label="난이도 선택">
+      <button class="seg-btn active" type="button" data-diff="basic" data-testid="diff-basic" aria-pressed="true">기본<small>×1.0</small></button>
+      <button class="seg-btn" type="button" data-diff="mid" data-testid="diff-mid" aria-pressed="false">중급<small>×1.25</small></button>
+      <button class="seg-btn" type="button" data-diff="high" data-testid="diff-high" aria-pressed="false">고급<small>×1.6</small></button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="일정">
+    <div class="card-head">
+      <h2 class="card-title">일정</h2>
+      <span class="pill" id="schedHint" data-testid="sched-hint">보통 ×1.0</span>
+    </div>
+    <div class="seg" id="schedSeg" role="group" aria-label="일정 선택">
+      <button class="seg-btn" type="button" data-sched="relaxed" data-testid="sched-relaxed" aria-pressed="false">여유<small>−5%</small></button>
+      <button class="seg-btn active" type="button" data-sched="normal" data-testid="sched-normal" aria-pressed="true">보통<small>×1.0</small></button>
+      <button class="seg-btn" type="button" data-sched="rush" data-testid="sched-rush" aria-pressed="false">급행<small>+30%</small></button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="수정 횟수">
+    <div class="card-head">
+      <h2 class="card-title">수정 횟수</h2>
+      <span class="pill" id="revHint" data-testid="rev-hint">1회 포함</span>
+    </div>
+    <div class="seg seg-5" id="revSeg" role="group" aria-label="수정 횟수 선택">
+      <button class="seg-btn active" type="button" data-rev="1" data-testid="rev-1" aria-pressed="true">1회</button>
+      <button class="seg-btn" type="button" data-rev="2" data-testid="rev-2" aria-pressed="false">2회</button>
+      <button class="seg-btn" type="button" data-rev="3" data-testid="rev-3" aria-pressed="false">3회</button>
+      <button class="seg-btn" type="button" data-rev="4" data-testid="rev-4" aria-pressed="false">4회</button>
+      <button class="seg-btn" type="button" data-rev="5" data-testid="rev-5" aria-pressed="false">5회</button>
+    </div>
+    <p class="field-hint">1회를 넘길 때마다 견적에 8%씩 더해져요.</p>
+  </section>
+
+  <section class="card" aria-label="부가세">
+    <div class="vat-row">
+      <div class="vat-text">
+        <div class="vat-title">부가세 포함</div>
+        <div class="vat-desc" id="vatDesc" data-testid="vat-desc">금액은 부가세 별도 기준으로 표시돼요.</div>
+      </div>
+      <button class="switch" id="vatSwitch" data-testid="vat-switch" type="button" role="switch" aria-checked="false" aria-label="부가세 포함"><span class="switch-thumb"></span></button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="산출 내역">
+    <div class="card-head">
+      <h2 class="card-title">산출 내역</h2>
+      <span class="pill" id="totalPill" data-testid="total-pill">합계 0원</span>
+    </div>
+    <dl class="kv-list">
+      <div class="kv"><dt>기본 작업비 <small id="baseFormula" data-testid="base-formula">40,000원 × 10페이지</small></dt><dd id="baseCost" data-testid="base-cost">0원</dd></div>
+      <div class="kv"><dt>난이도 보정 <small id="diffFormula" data-testid="diff-formula">기본 ×1.0</small></dt><dd id="diffCost" data-testid="diff-cost">0원</dd></div>
+      <div class="kv"><dt>일정 보정 <small id="schedFormula" data-testid="sched-formula">보통 ×1.0</small></dt><dd id="schedCost" data-testid="sched-cost">0원</dd></div>
+      <div class="kv"><dt>수정 추가 <small id="revFormula" data-testid="rev-formula">1회 (기본)</small></dt><dd id="revCost" data-testid="rev-cost">0원</dd></div>
+      <div class="kv kv-total"><dt>합계 <small>부가세 별도</small></dt><dd id="subtotalValue" data-testid="subtotal-value">0원</dd></div>
+      <div class="kv"><dt>부가세 10%</dt><dd id="vatCost" data-testid="vat-cost">0원</dd></div>
+      <div class="kv kv-final"><dt>부가세 포함 합계</dt><dd id="totalInclValue" data-testid="total-incl-value">0원</dd></div>
+    </dl>
+    <p class="breakdown-note">예상 견적 구간은 합계의 90%~115%로 계산했어요.</p>
+    <button class="btn btn-primary btn-block btn-lg" id="btnCopyEstimate" data-testid="btn-copy-estimate" type="button">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12" rx="2.4"></rect><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"></path></svg>
+      견적 요약 텍스트 복사
+    </button>
+  </section>
+
+  <section class="b2b-card" aria-label="견적서 초안 안내">
+    <h2 class="b2b-title">작업 범위 정리와 견적서 초안이 필요하시다면?</h2>
+    <p class="b2b-desc">제안서·상세페이지·업무 자동화 견적서 초안 작성을 도와드리고 있어요. 작업 범위와 기간, 비용은 크몽 프로필에서 확인할 수 있어요.</p>
+    <a class="b2b-link" href="https://kmong.com/@브릿지로컬라이즈" target="_blank" rel="noopener noreferrer" data-testid="b2b-link">
+      크몽 프로필에서 확인하기
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg>
+    </a>
+    <p class="b2b-note">이 계산기는 단순 참고용이며, 실제 계약 금액을 보장하지 않습니다.</p>
+  </section>
+
+  <p class="disclaimer">이 계산기는 참고용 예상 견적 도구이며, 실제 견적은 작업 범위·상담에 따라 달라집니다. 입력한 설정은 이 기기에만 저장돼요.</p>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">견적 설정을 처음 상태로 돌릴까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">작업 유형, 분량, 난이도, 일정, 수정 횟수, 부가세 설정이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-ghost btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.estimatecalc.v1';
+  var SHEET_BACKDROP_GUARD_MS = 450;
+
+  var TYPES = {
+    doc:    { label: '문서·제안서', unit: '페이지', price: 40000, qty: 10, step: 1, daysPerUnit: 0.4, maxQty: 300 },
+    design: { label: '디자인·상세페이지', unit: '건', price: 180000, qty: 3, step: 1, daysPerUnit: 1.5, maxQty: 100 },
+    web:    { label: '웹·자동화', unit: '화면', price: 320000, qty: 4, step: 1, daysPerUnit: 2.0, maxQty: 100 },
+    trans:  { label: '번역·현지화', unit: '1,000자', price: 22000, qty: 20, step: 5, daysPerUnit: 0.15, maxQty: 500 }
+  };
+  var TYPE_ORDER = ['doc', 'design', 'web', 'trans'];
+  var DIFFS = {
+    basic: { label: '기본', price: 1.0, days: 1.0, planW: 0.20 },
+    mid:   { label: '중급', price: 1.25, days: 1.2, planW: 0.24 },
+    high:  { label: '고급', price: 1.6, days: 1.45, planW: 0.28 }
+  };
+  var DIFF_ORDER = ['basic', 'mid', 'high'];
+  var SCHEDS = {
+    relaxed: { label: '여유', price: 0.95, days: 1.15, rushW: 0.05, note: '−5%' },
+    normal:  { label: '보통', price: 1.0, days: 1.0, rushW: 0, note: '×1.0' },
+    rush:    { label: '급행', price: 1.3, days: 0.75, rushW: 0.12, note: '+30%' }
+  };
+  var SCHED_ORDER = ['relaxed', 'normal', 'rush'];
+  var REV_MIN = 1, REV_MAX = 5;
+
+  function defaultState() {
+    return { type: 'doc', qty: 10, difficulty: 'basic', schedule: 'normal', revisions: 1, vatIncluded: false };
+  }
+
+  function clampQty(type, n) {
+    var t = TYPES[type];
+    if (typeof n !== 'number' || !isFinite(n) || n < 0) return 0;
+    return Math.min(Math.floor(n), t.maxQty);
+  }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return base;
+      if (typeof p.type === 'string' && TYPES[p.type]) {
+        base.type = p.type;
+        base.qty = TYPES[p.type].qty;
+      }
+      if (typeof p.qty === 'number' && isFinite(p.qty) && p.qty >= 1) base.qty = clampQty(base.type, p.qty);
+      if (typeof p.difficulty === 'string' && DIFFS[p.difficulty]) base.difficulty = p.difficulty;
+      if (typeof p.schedule === 'string' && SCHEDS[p.schedule]) base.schedule = p.schedule;
+      if (typeof p.revisions === 'number' && isFinite(p.revisions)) {
+        base.revisions = Math.min(REV_MAX, Math.max(REV_MIN, Math.floor(p.revisions)));
+      }
+      base.vatIncluded = p.vatIncluded === true;
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경에서도 동작 */ }
+  }
+
+  var state = loadState();
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elHero = $('heroCard');
+  var elVatTag = $('vatTag');
+  var elRangeMin = $('rangeMin');
+  var elRangeMax = $('rangeMax');
+  var elRangeSub = $('rangeSub');
+  var elHeroNote = $('heroNote');
+  var elDaysValue = $('daysValue');
+  var elQtyValue = $('qtyValue');
+  var elUnitValue = $('unitValue');
+  var elCompNote = $('compNote');
+  var elSegPlan = $('segPlan');
+  var elSegProd = $('segProd');
+  var elSegRev = $('segRev');
+  var elSegRush = $('segRush');
+  var elPctPlan = $('pctPlan');
+  var elPctProd = $('pctProd');
+  var elPctRev = $('pctRev');
+  var elPctRush = $('pctRush');
+  var elTypeGrid = $('typeGrid');
+  var elTypeHint = $('typeHint');
+  var elUnitLabel = $('unitLabel');
+  var elQtyInput = $('qtyInput');
+  var elQtyUnit = $('qtyUnit');
+  var elQtyHint = $('qtyHint');
+  var elBtnQtyMinus = $('btnQtyMinus');
+  var elBtnQtyPlus = $('btnQtyPlus');
+  var elDiffSeg = $('diffSeg');
+  var elDiffHint = $('diffHint');
+  var elSchedSeg = $('schedSeg');
+  var elSchedHint = $('schedHint');
+  var elRevSeg = $('revSeg');
+  var elRevHint = $('revHint');
+  var elVatSwitch = $('vatSwitch');
+  var elVatDesc = $('vatDesc');
+  var elTotalPill = $('totalPill');
+  var elBaseFormula = $('baseFormula');
+  var elBaseCost = $('baseCost');
+  var elDiffFormula = $('diffFormula');
+  var elDiffCost = $('diffCost');
+  var elSchedFormula = $('schedFormula');
+  var elSchedCost = $('schedCost');
+  var elRevFormula = $('revFormula');
+  var elRevCost = $('revCost');
+  var elSubtotalValue = $('subtotalValue');
+  var elVatCost = $('vatCost');
+  var elTotalInclValue = $('totalInclValue');
+  var elBtnCopyEstimate = $('btnCopyEstimate');
+  var elConfirmModal = $('confirmModal');
+  var elBtnResetData = $('btnResetData');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elToast = $('toast');
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  function fmtComma(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtWon(n) { return fmtComma(n) + '원'; }
+  function fmtMult(v) { var s = String(v); return s.indexOf('.') === -1 ? s + '.0' : s; }
+  function fmtSignedWon(n) {
+    var r = Math.round(n);
+    if (r > 0) return '+' + fmtComma(r) + '원';
+    if (r < 0) return '-' + fmtComma(-r) + '원';
+    return '0원';
+  }
+  function qtyText(qty, type) {
+    var t = TYPES[type];
+    if (type === 'trans') return fmtComma(qty * 1000) + '자';
+    return fmtComma(qty) + t.unit;
+  }
+
+  function computeEstimate() {
+    var t = TYPES[state.type];
+    var d = DIFFS[state.difficulty];
+    var s = SCHEDS[state.schedule];
+    var qty = state.qty;
+    var base = Math.round(t.price * qty);
+    var afterDiff = Math.round(base * d.price);
+    var afterSched = Math.round(afterDiff * s.price);
+    var revMult = 1 + (state.revisions - 1) * 0.08;
+    var subtotal = Math.round(afterSched * revMult);
+    var min = Math.round(subtotal * 0.9);
+    var max = Math.round(subtotal * 1.15);
+    var vatMin = Math.round(min * 1.1);
+    var vatMax = Math.round(max * 1.1);
+    var totalInclSubtotal = Math.round(subtotal * 1.1);
+    var days = qty > 0
+      ? Math.max(1, Math.ceil(qty * t.daysPerUnit * d.days * s.days + (state.revisions - 1) * 0.5))
+      : 0;
+
+    var plan = Math.round(d.planW * 100);
+    var rev = Math.round((0.08 + (state.revisions - 1) * 0.04) * 100);
+    var rush = Math.round(s.rushW * 100);
+    var prod = 100 - plan - rev - rush;
+
+    return {
+      t: t, d: d, s: s, qty: qty,
+      base: base, afterDiff: afterDiff, afterSched: afterSched, subtotal: subtotal,
+      min: min, max: max, vatMin: vatMin, vatMax: vatMax,
+      vatCost: totalInclSubtotal - subtotal, totalIncl: totalInclSubtotal,
+      days: days,
+      pcts: { plan: plan, prod: prod, rev: rev, rush: rush }
+    };
+  }
+
+  function setSegState(container, attr, current) {
+    var btns = container.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute(attr) === String(current);
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function setCompSeg(el, x, w, pct) {
+    el.setAttribute('x', String(x));
+    el.setAttribute('width', String(w));
+    el.setAttribute('data-pct', String(pct));
+  }
+
+  function recalc() {
+    var e = computeEstimate();
+    var t = e.t, d = e.d, s = e.s;
+
+    var shownMin = state.vatIncluded ? e.vatMin : e.min;
+    var shownMax = state.vatIncluded ? e.vatMax : e.max;
+    elRangeMin.textContent = fmtWon(shownMin);
+    elRangeMax.textContent = fmtWon(shownMax);
+    elVatTag.textContent = state.vatIncluded ? '부가세 포함' : '부가세 별도';
+    elRangeSub.textContent = state.vatIncluded
+      ? '부가세 별도 금액 ' + fmtWon(e.min) + ' ~ ' + fmtWon(e.max)
+      : '부가세 포함 시 ' + fmtWon(e.vatMin) + ' ~ ' + fmtWon(e.vatMax);
+    elHeroNote.textContent = e.qty > 0
+      ? '작업 범위와 협의에 따라 최종 견적은 달라질 수 있어요.'
+      : '분량을 입력하면 견적이 계산돼요.';
+
+    elDaysValue.textContent = e.days + '일';
+    elQtyValue.textContent = qtyText(e.qty, state.type);
+    elUnitValue.textContent = fmtWon(t.price);
+
+    var p = e.pcts;
+    elPctPlan.textContent = p.plan + '%';
+    elPctProd.textContent = p.prod + '%';
+    elPctRev.textContent = p.rev + '%';
+    elPctRush.textContent = p.rush + '%';
+    setCompSeg(elSegPlan, 0, p.plan, p.plan);
+    setCompSeg(elSegProd, p.plan, p.prod, p.prod);
+    setCompSeg(elSegRev, p.plan + p.prod, p.rev, p.rev);
+    setCompSeg(elSegRush, p.plan + p.prod + p.rev, p.rush, p.rush);
+    elCompNote.textContent = p.prod >= 50 ? '제작 중심' : '기획·수정 비중 큼';
+
+    elTypeHint.textContent = t.label;
+    elUnitLabel.textContent = t.unit;
+    elQtyUnit.textContent = t.unit;
+    elDiffHint.textContent = d.label + ' ×' + fmtMult(d.price);
+    elSchedHint.textContent = s.label + ' ' + s.note;
+    elRevHint.textContent = state.revisions === 1 ? '1회 포함' : state.revisions + '회 (+' + ((state.revisions - 1) * 8) + '%)';
+
+    setSegState(elTypeGrid, 'data-type', state.type);
+    setSegState(elDiffSeg, 'data-diff', state.difficulty);
+    setSegState(elSchedSeg, 'data-sched', state.schedule);
+    setSegState(elRevSeg, 'data-rev', state.revisions);
+
+    elTotalPill.textContent = '합계 ' + fmtWon(e.subtotal);
+    elBaseFormula.textContent = fmtWon(t.price) + ' × ' + qtyText(e.qty, state.type);
+    elBaseCost.textContent = fmtWon(e.base);
+    elDiffFormula.textContent = d.label + ' ×' + fmtMult(d.price);
+    elDiffCost.textContent = fmtSignedWon(e.afterDiff - e.base);
+    elSchedFormula.textContent = s.label + ' ×' + fmtMult(s.price);
+    elSchedCost.textContent = fmtSignedWon(e.afterSched - e.afterDiff);
+    elRevFormula.textContent = state.revisions + '회' + (state.revisions > 1 ? ' (+' + ((state.revisions - 1) * 8) + '%)' : ' (기본)');
+    elRevCost.textContent = fmtSignedWon(e.subtotal - e.afterSched);
+    elSubtotalValue.textContent = fmtWon(e.subtotal);
+    elVatCost.textContent = fmtWon(e.vatCost);
+    elTotalInclValue.textContent = fmtWon(e.totalIncl);
+
+    elVatSwitch.setAttribute('aria-checked', state.vatIncluded ? 'true' : 'false');
+    elVatDesc.textContent = state.vatIncluded
+      ? '금액에 부가세 10%를 더해 표시하고 있어요.'
+      : '금액은 부가세 별도 기준으로 표시돼요.';
+
+    if (document.activeElement !== elQtyInput) {
+      elQtyInput.value = e.qty > 0 ? String(e.qty) : '';
+    }
+    elQtyHint.textContent = '− / + 버튼으로 조정하거나 직접 입력하세요 (최대 ' + t.maxQty + (t.unit === '1,000자' ? '(1,000자)' : t.unit) + ').';
+  }
+
+  function syncQtyInput() {
+    if (document.activeElement !== elQtyInput) {
+      elQtyInput.value = state.qty > 0 ? String(state.qty) : '';
+    }
+  }
+
+  // ---------- 작업 유형 ----------
+  elTypeGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-type]') : null;
+    if (!btn) return;
+    var type = btn.getAttribute('data-type');
+    if (!TYPES[type] || type === state.type) return;
+    state.type = type;
+    state.qty = TYPES[type].qty;
+    save();
+    elQtyInput.value = String(state.qty);
+    recalc();
+    showToast('작업 유형을 ' + TYPES[type].label + '로 바꿨어요');
+  });
+
+  // ---------- 분량 스테퍼 / 직접 입력 ----------
+  elBtnQtyPlus.addEventListener('click', function () {
+    var t = TYPES[state.type];
+    if (state.qty <= 0) state.qty = t.step;
+    else state.qty = Math.min(t.maxQty, state.qty + t.step);
+    save();
+    elQtyInput.value = String(state.qty);
+    recalc();
+  });
+  elBtnQtyMinus.addEventListener('click', function () {
+    var t = TYPES[state.type];
+    if (state.qty <= 0) state.qty = 1;
+    else state.qty = Math.max(1, state.qty - t.step);
+    save();
+    elQtyInput.value = String(state.qty);
+    recalc();
+  });
+  elQtyInput.addEventListener('input', function () {
+    var raw = elQtyInput.value.replace(/[^\d]/g, '').slice(0, 4);
+    var val = raw ? parseInt(raw, 10) : 0;
+    var t = TYPES[state.type];
+    if (val > t.maxQty) {
+      val = t.maxQty;
+      raw = String(val);
+    }
+    elQtyInput.value = raw;
+    state.qty = val;
+    save();
+    recalc();
+  });
+  elQtyInput.addEventListener('blur', function () {
+    // 0·빈칸은 그대로 두어 "0원" 안내 상태를 유지한다(＋를 누르면 1부터 시작).
+    elQtyInput.value = state.qty > 0 ? String(state.qty) : '';
+    recalc();
+  });
+
+  // ---------- 난이도 / 일정 / 수정 횟수 ----------
+  elDiffSeg.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-diff]') : null;
+    if (!btn) return;
+    var v = btn.getAttribute('data-diff');
+    if (!DIFFS[v] || v === state.difficulty) return;
+    state.difficulty = v;
+    save();
+    recalc();
+  });
+  elSchedSeg.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-sched]') : null;
+    if (!btn) return;
+    var v = btn.getAttribute('data-sched');
+    if (!SCHEDS[v] || v === state.schedule) return;
+    state.schedule = v;
+    save();
+    recalc();
+  });
+  elRevSeg.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-rev]') : null;
+    if (!btn) return;
+    var v = parseInt(btn.getAttribute('data-rev'), 10);
+    if (!isFinite(v) || v < REV_MIN || v > REV_MAX || v === state.revisions) return;
+    state.revisions = v;
+    save();
+    recalc();
+  });
+
+  // ---------- 부가세 토글 ----------
+  elVatSwitch.addEventListener('click', function () {
+    state.vatIncluded = !state.vatIncluded;
+    save();
+    recalc();
+  });
+
+  // ---------- 견적 요약 텍스트 복사 ----------
+  function buildSummary() {
+    var e = computeEstimate();
+    var p = e.pcts;
+    var lines = [];
+    lines.push('[외주 견적 요약]');
+    lines.push('작업 유형: ' + e.t.label);
+    lines.push('분량: ' + qtyText(e.qty, state.type) + ' (' + e.t.unit + '당 ' + fmtWon(e.t.price) + ')');
+    lines.push('난이도: ' + e.d.label + ' (×' + fmtMult(e.d.price) + ')');
+    lines.push('일정: ' + e.s.label + ' (' + e.s.note + ')');
+    lines.push('수정 횟수: ' + state.revisions + '회');
+    lines.push('예상 견적: ' + fmtWon(state.vatIncluded ? e.vatMin : e.min) + ' ~ ' + fmtWon(state.vatIncluded ? e.vatMax : e.max) + (state.vatIncluded ? ' (부가세 포함)' : ' (부가세 별도)'));
+    lines.push(state.vatIncluded
+      ? '  부가세 별도 금액: ' + fmtWon(e.min) + ' ~ ' + fmtWon(e.max)
+      : '  부가세 포함 시: ' + fmtWon(e.vatMin) + ' ~ ' + fmtWon(e.vatMax));
+    lines.push('예상 작업 일수: ' + e.days + '일');
+    lines.push('구성 비중: 기획 ' + p.plan + '% · 제작 ' + p.prod + '% · 수정 ' + p.rev + '% · 급행 ' + p.rush + '%');
+    lines.push('합계(부가세 별도): ' + fmtWon(e.subtotal) + ' / 부가세 포함: ' + fmtWon(e.totalIncl));
+    lines.push('');
+    lines.push('※ 실제 견적은 작업 범위·상담에 따라 달라집니다.');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    function done(ok) {
+      showToast(ok ? '견적 요약을 복사했어요' : '복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(!!fallbackCopy(text)); });
+    } else {
+      done(!!fallbackCopy(text));
+    }
+  }
+
+  elBtnCopyEstimate.addEventListener('click', function () { copyText(buildSummary()); });
+
+  // ---------- 초기화 확인 시트 ----------
+  elBtnResetData.addEventListener('click', function () {
+    elConfirmModal.hidden = false;
+    sheetOpenedAt = Date.now();
+  });
+  elBtnCancelReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    elConfirmModal.hidden = true;
+  });
+  elConfirmModal.addEventListener('click', function (ev) {
+    if (ev.target === elConfirmModal && backdropAllowed()) elConfirmModal.hidden = true;
+  });
+  elBtnConfirmReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    state = defaultState();
+    save();
+    elQtyInput.value = String(state.qty);
+    elConfirmModal.hidden = true;
+    recalc();
+    showToast('견적 설정을 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elConfirmModal.hidden) elConfirmModal.hidden = true;
+  });
+
+  // ---------- 시작 ----------
+  elQtyInput.value = state.qty > 0 ? String(state.qty) : '';
+  recalc();
+})();
+</script>
+<script src="https://waffleweb.co/sdk.js" async></script>
+</body>
+</html>

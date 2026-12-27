@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#edf1f6">
+<title>제안서 체크리스트</title>
+<style>
+  :root{
+    --bg:#edf1f6; --card:#ffffff; --card-2:#f4f7fb; --line:#dfe6ef; --line-strong:#bcc9d9;
+    --text:#0f1b2d; --text-2:#41526a; --text-3:#586a82;
+    --blue:#2454c6; --blue-strong:#1b3f99; --blue-weak:#e5edfb; --on-blue:#ffffff;
+    --emerald:#0b7a55; --emerald-strong:#075c40; --emerald-weak:#e0f3ea; --on-emerald:#ffffff;
+    --amber:#a85a08; --amber-strong:#7d4305; --amber-weak:#fdf0dc;
+    --navy:#0f1f36; --navy-2:#1b3a63;
+    --on-navy:#ffffff; --on-navy-2:#c9d7e9; --on-navy-3:#a7bad2;
+    --hero-bg:linear-gradient(155deg,#17335b 0%,#0f1f36 72%);
+    --grade-low:#f6c453; --grade-mid:#9cc2ff; --grade-ready:#6fe3b6;
+    --danger:#b4233a;
+    --shadow:0 1px 2px rgba(15,27,45,.05), 0 12px 28px rgba(15,27,45,.07);
+    --sheet-shadow:0 -12px 40px rgba(8,18,34,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#080d15; --card:#111a27; --card-2:#182332; --line:#233247; --line-strong:#354960;
+      --text:#eef3fa; --text-2:#b6c4d8; --text-3:#92a5bc;
+      --blue:#6d9bff; --blue-strong:#a9c4ff; --blue-weak:#152648; --on-blue:#06122e;
+      --emerald:#34d399; --emerald-strong:#6ee7b7; --emerald-weak:#0e3226; --on-emerald:#04241a;
+      --amber:#fbbf24; --amber-strong:#fcd34d; --amber-weak:#38290c;
+      --navy:#0e2139; --navy-2:#12304f;
+      --on-navy:#ffffff; --on-navy-2:#c9d7e9; --on-navy-3:#a7bad2;
+      --hero-bg:linear-gradient(155deg,#14304f 0%,#0c1c31 74%);
+      --grade-low:#f6c453; --grade-mid:#9cc2ff; --grade-ready:#6fe3b6;
+      --danger:#ff8f9d;
+      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere; min-height:100vh;
+  }
+  button, input{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 18px calc(36px + env(safe-area-inset-bottom)); }
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#1b3f99,#3f74e8); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 6px 14px rgba(36,84,198,.25); }
+  .brand-text{ min-width:0; }
+  .brand-name{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; line-height:1.25; }
+  .brand-sub{ margin:1px 0 0; font-size:.78rem; font-weight:600; color:var(--text-2); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn{ flex:0 0 auto; min-height:44px; min-width:56px; padding:0 13px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.86rem; font-weight:700; box-shadow:var(--shadow); }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .card{ background:var(--card); border-radius:22px; padding:18px 16px 16px; margin-top:12px; box-shadow:var(--shadow); border:1px solid var(--line); }
+
+  /* ---------- HERO (slate navy editorial) ---------- */
+  .hero{
+    margin-top:10px; padding:20px 18px 18px; border-radius:26px; color:var(--on-navy);
+    background-color:var(--navy);
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px), var(--hero-bg);
+    background-size:32px 32px, 32px 32px, 100% 100%;
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 16px 34px rgba(15,31,54,.26);
+  }
+  .hero-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hero-copy{ flex:1 1 auto; min-width:0; }
+  .hero-label{ display:flex; align-items:center; gap:6px; font-size:.84rem; font-weight:700; color:var(--on-navy-2); }
+  .hero-score-line{ display:flex; align-items:baseline; flex-wrap:wrap; gap:0 4px; margin-top:4px; }
+  .hero-score{ font-family:Hahmlet, Pretendard, "Apple SD Gothic Neo", serif; font-size:2.6rem; font-weight:700; line-height:1.05; letter-spacing:-0.02em; color:#ffffff; font-variant-numeric:tabular-nums; display:inline-block; }
+  .hero-score.pop{ animation:scorePop .3s ease; }
+  @keyframes scorePop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.12); } 100%{ transform:scale(1); } }
+  .hero-score-unit{ font-size:1.02rem; font-weight:800; color:#ffffff; }
+  .hero-score-max{ font-size:.8rem; font-weight:700; color:var(--on-navy-2); margin-left:2px; }
+  .grade-badge{ display:inline-flex; align-items:center; margin-top:8px; font-size:.8rem; font-weight:800; padding:5px 11px; border-radius:999px; border:1px solid transparent; white-space:nowrap; }
+  .grade-badge[data-grade="low"]{ color:var(--grade-low); background:rgba(246,196,83,.12); border-color:rgba(246,196,83,.38); }
+  .grade-badge[data-grade="mid"]{ color:var(--grade-mid); background:rgba(156,194,255,.12); border-color:rgba(156,194,255,.38); }
+  .grade-badge[data-grade="ready"]{ color:var(--grade-ready); background:rgba(111,227,182,.12); border-color:rgba(111,227,182,.38); }
+
+  .gauge{ position:relative; flex:0 0 auto; width:108px; height:108px; }
+  .gauge svg{ width:100%; height:100%; display:block; }
+  .gauge-track{ fill:none; stroke:rgba(255,255,255,.16); stroke-width:9; }
+  .gauge-progress{ fill:none; stroke:var(--grade-mid); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray .35s ease, stroke .25s ease; }
+  .hero[data-grade="low"] .gauge-progress{ stroke:var(--grade-low); }
+  .hero[data-grade="mid"] .gauge-progress{ stroke:var(--grade-mid); }
+  .hero[data-grade="ready"] .gauge-progress{ stroke:var(--grade-ready); }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+  .gauge-center span{ font-size:1.06rem; font-weight:800; color:#ffffff; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .gauge-center small{ font-size:.66rem; font-weight:700; color:var(--on-navy-2); }
+
+  .hero-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+  .chip{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:#e8eef7; white-space:nowrap; }
+  .chip b{ color:#ffffff; font-weight:800; font-variant-numeric:tabular-nums; }
+  .hero-note{ margin:12px 0 0; font-size:.84rem; color:var(--on-navy-2); line-height:1.5; }
+
+  /* ---------- TOOLBAR ---------- */
+  .toolbar-card{ padding:14px 16px 16px; }
+  .toolbar-row{ display:flex; align-items:center; gap:12px; }
+  .toolbar-text{ flex:1 1 auto; min-width:0; }
+  .toolbar-title{ font-size:.96rem; font-weight:800; }
+  .toolbar-desc{ margin-top:2px; font-size:.79rem; color:var(--text-2); line-height:1.4; }
+
+  .switch{ position:relative; flex:0 0 auto; width:60px; height:44px; border:0; background:transparent; padding:0; }
+  .switch::before{ content:''; position:absolute; left:4px; right:4px; top:50%; transform:translateY(-50%); height:30px; border-radius:999px; background:var(--line-strong); transition:background .18s ease; }
+  .switch-thumb{ position:absolute; top:50%; left:7px; width:24px; height:24px; border-radius:50%; background:#ffffff; transform:translateY(-50%); box-shadow:0 2px 5px rgba(0,0,0,.22); transition:left .18s ease; }
+  .switch[aria-checked="true"]::before{ background:var(--blue); }
+  .switch[aria-checked="true"] .switch-thumb{ left:29px; }
+  @media (prefers-color-scheme: dark){ .switch-thumb{ background:#eef3fa; } .item-box{ color:#04241a; } }
+
+  .btn{ min-height:48px; border-radius:15px; border:0; font-weight:800; font-size:.98rem; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s ease; }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background:var(--blue); color:var(--on-blue); box-shadow:0 8px 18px rgba(36,84,198,.22); }
+  .btn-outline{ background:var(--blue-weak); color:var(--blue-strong); border:1px solid transparent; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-block{ display:flex; width:100%; margin-top:12px; }
+  .btn-lg{ min-height:54px; font-size:1rem; }
+  .btn-add{ flex:0 0 auto; min-width:64px; padding:0 14px; }
+
+  /* ---------- CHECKLIST ---------- */
+  .cat-card{ padding:18px 14px 14px; }
+  .cat-head{ display:flex; align-items:baseline; gap:9px; }
+  .cat-num{ font-family:Hahmlet, Pretendard, "Apple SD Gothic Neo", serif; font-size:1.02rem; font-weight:700; color:var(--blue-strong); flex:0 0 auto; line-height:1.2; }
+  .cat-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .cat-count{ margin-left:auto; font-size:.86rem; font-weight:800; color:var(--text-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cat-bar{ height:6px; border-radius:999px; background:var(--line); margin:11px 2px 13px; overflow:hidden; }
+  .cat-bar-fill{ display:block; height:100%; width:0%; background:var(--blue); border-radius:999px; transition:width .25s ease, background .2s ease; }
+  .cat-card.cat-complete .cat-bar-fill{ background:var(--emerald); }
+
+  .item-list{ display:flex; flex-direction:column; gap:8px; }
+  .item{ display:flex; align-items:flex-start; gap:12px; width:100%; min-height:58px; padding:14px 14px; border-radius:16px; border:1.5px solid var(--line); background:var(--card); color:var(--text); text-align:left; font-size:.95rem; font-weight:600; line-height:1.45; letter-spacing:-0.01em; transition:background .16s ease, border-color .16s ease, transform .1s ease; }
+  .item:active{ transform:scale(.985); }
+  .item-box{ flex:0 0 auto; width:26px; height:26px; margin-top:1px; border-radius:8px; border:2px solid var(--line-strong); background:var(--card); display:flex; align-items:center; justify-content:center; color:#ffffff; transition:background .16s ease, border-color .16s ease; }
+  .item-box svg{ display:block; flex:0 0 auto; }
+  .item-box path{ fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .2s ease .04s; }
+  .item.checked{ background:var(--emerald-weak); border-color:var(--emerald); }
+  .item.checked .item-box{ background:var(--emerald); border-color:var(--emerald); }
+  .item.checked .item-box path{ stroke-dashoffset:0; }
+  .item.checked .item-text{ color:var(--text-2); }
+  .item.pop .item-box{ animation:checkPop .28s ease; }
+  @keyframes checkPop{ 0%{ transform:scale(.75); } 55%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+  .cat-alldone{ margin:2px 2px 0; font-size:.82rem; font-weight:700; color:var(--emerald-strong); text-align:center; padding:10px 6px; border-radius:12px; background:var(--emerald-weak); }
+
+  /* ---------- CUSTOM ---------- */
+  .custom-card .cat-count{ margin-left:auto; }
+  .custom-empty{ margin:11px 2px 0; font-size:.85rem; color:var(--text-2); line-height:1.5; }
+  .custom-list{ list-style:none; margin:11px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .custom-list:empty{ margin:0; }
+  .custom-row{ display:flex; align-items:center; gap:6px; }
+  .custom-row .item{ flex:1 1 auto; min-width:0; }
+  .row-del{ flex:0 0 44px; width:44px; height:44px; border:0; border-radius:12px; background:transparent; color:var(--text-2); display:flex; align-items:center; justify-content:center; }
+  .row-del:active{ background:var(--card-2); }
+  .add-row{ display:flex; gap:8px; margin-top:12px; }
+  .input{ flex:1 1 auto; min-width:0; min-height:48px; border-radius:14px; border:1.5px solid var(--line-strong); background:var(--card); padding:0 12px; font-size:16px; color:var(--text); }
+  .input::placeholder{ color:var(--text-3); }
+  .input:focus{ outline:2px solid var(--blue); outline-offset:-2px; border-color:var(--blue); }
+  .btn:disabled{ opacity:.45; cursor:default; box-shadow:none; }
+  .btn:disabled:active{ transform:none; }
+
+  /* ---------- B2B ---------- */
+  .b2b-card{ margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--blue-weak); border:1px solid var(--line); }
+  .b2b-title{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .b2b-desc{ margin:8px 0 0; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+  .b2b-link{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:50px; margin-top:14px; border-radius:14px; background:var(--blue); color:var(--on-blue); font-weight:800; font-size:.95rem; text-decoration:none; padding:0 14px; text-align:center; }
+  .b2b-link:active{ transform:scale(.98); }
+  .b2b-note{ margin:10px 0 0; font-size:.78rem; color:var(--text-2); line-height:1.5; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.8rem; color:var(--text-2); line-height:1.55; }
+
+  /* ---------- SHEET / TOAST ---------- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(8,18,34,.58); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:26px 26px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.14rem; font-weight:800; letter-spacing:-0.02em; }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#0f1b2d; color:#ffffff; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  @media (prefers-color-scheme: dark){ .toast{ background:#eef3fa; color:#0f1b2d; } }
+
+  @media (max-width: 359px){
+    .app{ padding-left:14px; padding-right:14px; }
+    .hero{ padding:16px 14px 15px; }
+    .gauge{ width:92px; height:92px; }
+    .hero-score{ font-size:2.1rem; }
+    .hero-score-max{ font-size:.74rem; }
+    .cat-num{ font-size:.94rem; }
+    .item{ padding:13px 12px; gap:10px; font-size:.92rem; }
+    .cat-card{ padding:16px 12px 12px; }
+    .brand-sub{ font-size:.72rem; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L19 8v12.5H7z"></path><path d="M14.5 3.5V8H19"></path><path d="M9.8 14.2l2 2 3.6-4"></path></svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-name">제안서 체크리스트</h1>
+        <p class="brand-sub">제출 전 빠진 항목 바로 점수 점검</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnResetData" data-testid="btn-reset-data" type="button" aria-label="점검 내용 전체 초기화">초기화</button>
+  </header>
+
+  <section class="hero" id="heroCard" data-grade="low" aria-live="polite" aria-label="제출 전 점검 점수 요약">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <div class="hero-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15l4-5 3 3 4-6"></path></svg>
+          제출 전 점검 점수
+        </div>
+        <div class="hero-score-line">
+          <span class="hero-score" id="scoreValue" data-testid="score-value">0</span>
+          <span class="hero-score-unit">점</span>
+          <span class="hero-score-max">/ 100점</span>
+        </div>
+        <span class="grade-badge" id="gradeBadge" data-testid="grade-badge" data-grade="low">보완 필요</span>
+      </div>
+      <div class="gauge" role="img" aria-label="핵심 항목 완료 수">
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+          <circle class="gauge-progress" id="gaugeProgress" data-testid="gauge-progress" data-pct="0" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="gauge-center"><span id="gaugeCount" data-testid="gauge-count">0/15</span><small>완료</small></div>
+      </div>
+    </div>
+    <div class="hero-chips">
+      <span class="chip">완료 <b id="doneChip" data-testid="done-count">0/15</b></span>
+      <span class="chip">남은 항목 <b id="remainChip" data-testid="remain-count">15개</b></span>
+      <span class="chip" id="customChip" data-testid="custom-chip" hidden>직접 추가 <b id="customChipCount" data-testid="custom-chip-count">0개</b></span>
+    </div>
+    <p class="hero-note" id="heroNote" data-testid="hero-note">항목을 하나씩 확인하면 점수가 올라가요.</p>
+  </section>
+
+  <section class="card toolbar-card" aria-label="빠진 항목 필터와 결과 요약 복사">
+    <div class="toolbar-row">
+      <div class="toolbar-text">
+        <div class="toolbar-title" id="filterTitle">빠진 항목만 보기</div>
+        <div class="toolbar-desc" id="filterDesc" data-testid="filter-desc">체크한 항목을 숨기고 남은 항목만 보여줘요.</div>
+      </div>
+      <button class="switch" id="btnFilterMissing" data-testid="btn-filter-missing" type="button" role="switch" aria-checked="false" aria-label="빠진 항목만 보기"><span class="switch-thumb"></span></button>
+    </div>
+    <button class="btn btn-outline btn-block" id="btnCopySummary" data-testid="btn-copy-summary" type="button">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12" rx="2.4"></rect><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"></path></svg>
+      결과 한 장 요약 복사
+    </button>
+  </section>
+
+  <div id="checklist" data-testid="checklist" aria-label="제안서 점검 항목"></div>
+
+  <section class="card custom-card" aria-label="직접 추가한 항목">
+    <div class="cat-head">
+      <span class="cat-num" aria-hidden="true">05</span>
+      <h2 class="cat-title">직접 추가한 항목</h2>
+      <span class="cat-count" id="customCount" data-testid="custom-count">0개</span>
+    </div>
+    <p class="custom-empty" id="customEmpty" data-testid="custom-empty">우리 제안서에만 필요한 점검 항목을 적어 넣어 보세요.</p>
+    <ul class="custom-list" id="customList" data-testid="custom-list"></ul>
+    <form class="add-row" id="customForm" autocomplete="off">
+      <input class="input" id="customInput" data-testid="custom-input" type="text" maxlength="40" placeholder="예: 발표용 요약 1장 첨부 확인" aria-label="직접 추가할 점검 항목">
+      <button class="btn btn-primary btn-add" id="btnAddCustom" data-testid="btn-add-custom" type="submit" disabled>추가</button>
+    </form>
+  </section>
+
+  <section class="b2b-card" aria-label="제안서 보완 안내">
+    <h2 class="b2b-title">직접 보완하기 막막하시다면?</h2>
+    <p class="b2b-desc">제안서·사업계획서의 구조 점검과 문장 첨삭을 도와드리고 있어요. 작업 범위와 기간, 비용은 크몽 프로필에서 확인할 수 있어요.</p>
+    <a class="b2b-link" href="https://kmong.com/@브릿지로컬라이즈" target="_blank" rel="noopener noreferrer" data-testid="b2b-link">
+      크몽 프로필에서 확인하기
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg>
+    </a>
+    <p class="b2b-note">이 점검표는 단순 참고용이며, 심사 통과나 선정을 보장하지 않습니다.</p>
+  </section>
+
+  <p class="disclaimer">이 점검표는 제출 전 셀프 점검을 돕는 단순 참고용 도구이며, 제안서의 심사 결과를 보장하지 않습니다. 체크한 내용과 직접 추가한 항목은 이 기기에만 저장돼요.</p>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">점검 내용을 모두 지울까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">체크한 항목과 직접 추가한 항목이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-ghost btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.proposalcheck.v1';
+  var MAX_CUSTOM = 20;
+  var GAUGE_R = 50;
+  var GAUGE_C = 2 * Math.PI * GAUGE_R;
+  var SHEET_BACKDROP_GUARD_MS = 450;
+
+  var CATEGORIES = [
+    { num: '01', title: '목적·요약', items: [
+      { id: 'a1', text: '제안 제목과 한 줄 목표가 첫 장에 보인다' },
+      { id: 'a2', text: '해결하려는 대상과 요청 범위가 분명하다' },
+      { id: 'a3', text: '기대 효과를 숫자나 결과물로 적었다' },
+      { id: 'a4', text: '핵심 메시지가 세 줄 안에 정리된다' }
+    ] },
+    { num: '02', title: '문제·근거 데이터', items: [
+      { id: 'b1', text: '현재 문제와 원인을 구체적으로 적었다' },
+      { id: 'b2', text: '현황·시장 수치를 최신 자료로 인용했다' },
+      { id: 'b3', text: '출처와 기준 연도를 함께 표기했다' },
+      { id: 'b4', text: '비슷한 사례나 경쟁 사례와 비교했다' }
+    ] },
+    { num: '03', title: '실행계획·일정·예산', items: [
+      { id: 'c1', text: '단계별 일정과 마감일이 표로 정리됐다' },
+      { id: 'c2', text: '담당자와 역할 분담이 적혀 있다' },
+      { id: 'c3', text: '예산·비용 산출 근거가 있다' },
+      { id: 'c4', text: '예상 리스크와 대응 방안을 적었다' }
+    ] },
+    { num: '04', title: '제출 형식·오탈자·권리표기', items: [
+      { id: 'd1', text: '공고된 분량과 양식을 그대로 지켰다' },
+      { id: 'd2', text: '맞춤법·숫자·단위를 한 번 더 확인했다' },
+      { id: 'd3', text: '이미지·자료의 출처와 저작권을 표기했다' }
+    ] }
+  ];
+
+  var ALL_ITEMS = [];
+  CATEGORIES.forEach(function (cat) { cat.items.forEach(function (it) { ALL_ITEMS.push(it); }); });
+  var CORE_TOTAL = ALL_ITEMS.length;
+
+  function makeId() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function defaultState() { return { checked: {}, custom: [], filter: false }; }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return base;
+      if (p.checked && typeof p.checked === 'object') {
+        ALL_ITEMS.forEach(function (it) { if (p.checked[it.id] === true) base.checked[it.id] = true; });
+      }
+      if (Array.isArray(p.custom)) {
+        var seen = {};
+        p.custom.forEach(function (c, i) {
+          if (!c || typeof c !== 'object' || typeof c.text !== 'string') return;
+          if (base.custom.length >= MAX_CUSTOM) return;
+          var text = c.text.replace(/\s+/g, ' ').trim().slice(0, 40);
+          if (!text) return;
+          var id = (typeof c.id === 'string' && c.id) ? c.id.slice(0, 24) : ('c' + i);
+          if (seen[id]) id = id + '-' + i;
+          seen[id] = true;
+          base.custom.push({ id: id, text: text, done: c.done === true });
+        });
+      }
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ checked: state.checked, custom: state.custom }));
+    } catch (e) { /* 저장 불가 환경에서도 동작 */ }
+  }
+
+  var state = loadState();
+  var lastScore = -1;
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elHero = $('heroCard');
+  var elScore = $('scoreValue');
+  var elGradeBadge = $('gradeBadge');
+  var elGaugeProgress = $('gaugeProgress');
+  var elGaugeCount = $('gaugeCount');
+  var elDoneChip = $('doneChip');
+  var elRemainChip = $('remainChip');
+  var elCustomChip = $('customChip');
+  var elCustomChipCount = $('customChipCount');
+  var elHeroNote = $('heroNote');
+  var elBtnFilterMissing = $('btnFilterMissing');
+  var elFilterDesc = $('filterDesc');
+  var elBtnCopySummary = $('btnCopySummary');
+  var elChecklist = $('checklist');
+  var elCustomList = $('customList');
+  var elCustomForm = $('customForm');
+  var elCustomInput = $('customInput');
+  var elBtnAddCustom = $('btnAddCustom');
+  var elCustomEmpty = $('customEmpty');
+  var elCustomCount = $('customCount');
+  var elConfirmModal = $('confirmModal');
+  var elBtnResetData = $('btnResetData');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elToast = $('toast');
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  function makeItemButton(id, text, isCustom) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'item';
+    btn.setAttribute('role', 'checkbox');
+    btn.setAttribute('aria-checked', 'false');
+    btn.setAttribute('data-testid', isCustom ? 'custom-item' : ('item-' + id));
+    btn.setAttribute('data-item-id', id);
+    var box = document.createElement('span');
+    box.className = 'item-box';
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"></path></svg>';
+    var tx = document.createElement('span');
+    tx.className = 'item-text';
+    tx.textContent = text;
+    btn.appendChild(box);
+    btn.appendChild(tx);
+    return btn;
+  }
+
+  function applyItemVisual(btn, on, animate) {
+    btn.classList.toggle('checked', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on && animate) {
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
+    }
+  }
+
+  function renderChecklist() {
+    var frag = document.createDocumentFragment();
+    CATEGORIES.forEach(function (cat, ci) {
+      var sec = document.createElement('section');
+      sec.className = 'card cat-card';
+      sec.setAttribute('data-testid', 'cat-' + (ci + 1));
+      sec.setAttribute('aria-label', cat.title);
+
+      var head = document.createElement('div');
+      head.className = 'cat-head';
+      var num = document.createElement('span');
+      num.className = 'cat-num';
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = cat.num;
+      var h2 = document.createElement('h2');
+      h2.className = 'cat-title';
+      h2.textContent = cat.title;
+      var cnt = document.createElement('span');
+      cnt.className = 'cat-count';
+      cnt.setAttribute('data-testid', 'cat-count-' + (ci + 1));
+      cnt.textContent = '0/' + cat.items.length;
+      head.appendChild(num); head.appendChild(h2); head.appendChild(cnt);
+
+      var bar = document.createElement('div');
+      bar.className = 'cat-bar';
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', cat.title + ' 진행률');
+      var fill = document.createElement('span');
+      fill.className = 'cat-bar-fill';
+      fill.setAttribute('data-testid', 'cat-bar-' + (ci + 1));
+      bar.appendChild(fill);
+
+      var list = document.createElement('div');
+      list.className = 'item-list';
+      cat.items.forEach(function (it) {
+        var btn = makeItemButton(it.id, it.text, false);
+        if (state.checked[it.id]) applyItemVisual(btn, true, false);
+        list.appendChild(btn);
+      });
+
+      var allDone = document.createElement('p');
+      allDone.className = 'cat-alldone';
+      allDone.setAttribute('data-testid', 'cat-alldone-' + (ci + 1));
+      allDone.hidden = true;
+      allDone.textContent = '이 영역은 빠진 항목이 없어요.';
+
+      sec.appendChild(head); sec.appendChild(bar); sec.appendChild(list); sec.appendChild(allDone);
+      frag.appendChild(sec);
+    });
+    elChecklist.appendChild(frag);
+  }
+
+  function renderCustom() {
+    elCustomList.innerHTML = '';
+    state.custom.forEach(function (c) {
+      var li = document.createElement('li');
+      li.className = 'custom-row';
+      li.setAttribute('data-id', c.id);
+      var btn = makeItemButton(c.id, c.text, true);
+      applyItemVisual(btn, c.done === true, false);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'row-del';
+      del.setAttribute('data-testid', 'custom-delete');
+      del.setAttribute('data-action', 'delete');
+      del.setAttribute('aria-label', c.text + ' 삭제');
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" focusable="false" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg>';
+      li.appendChild(btn);
+      li.appendChild(del);
+      elCustomList.appendChild(li);
+    });
+    elCustomEmpty.hidden = state.custom.length > 0;
+  }
+
+  function countCoreDone() {
+    var n = 0;
+    ALL_ITEMS.forEach(function (it) { if (state.checked[it.id]) n++; });
+    return n;
+  }
+  function countCustomDone() {
+    var n = 0;
+    state.custom.forEach(function (c) { if (c.done) n++; });
+    return n;
+  }
+
+  function updateAll() {
+    var coreDone = countCoreDone();
+    var customDone = countCustomDone();
+    var totalAll = CORE_TOTAL + state.custom.length;
+    var doneAll = coreDone + customDone;
+    var score = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+    var gradeKey = score >= 85 ? 'ready' : (score >= 60 ? 'mid' : 'low');
+    var gradeLabel = gradeKey === 'ready' ? '제출 준비 완료' : (gradeKey === 'mid' ? '보통' : '보완 필요');
+
+    elScore.textContent = String(score);
+    if (score !== lastScore) {
+      elScore.classList.remove('pop');
+      void elScore.offsetWidth;
+      elScore.classList.add('pop');
+      lastScore = score;
+    }
+    elHero.setAttribute('data-grade', gradeKey);
+    elGradeBadge.textContent = gradeLabel;
+    elGradeBadge.setAttribute('data-grade', gradeKey);
+    elGaugeProgress.setAttribute('stroke-dasharray', (score / 100 * GAUGE_C).toFixed(2) + ' ' + GAUGE_C.toFixed(2));
+    elGaugeProgress.setAttribute('data-pct', String(score));
+    elGaugeCount.textContent = coreDone + '/' + CORE_TOTAL;
+    elDoneChip.textContent = coreDone + '/' + CORE_TOTAL;
+    elRemainChip.textContent = (totalAll - doneAll) + '개';
+    elCustomChip.hidden = state.custom.length === 0;
+    elCustomChipCount.textContent = state.custom.length + '개';
+    elCustomCount.textContent = state.custom.length + '개';
+
+    CATEGORIES.forEach(function (cat, ci) {
+      var done = 0;
+      cat.items.forEach(function (it) { if (state.checked[it.id]) done++; });
+      var cnt = document.querySelector('[data-testid="cat-count-' + (ci + 1) + '"]');
+      if (cnt) cnt.textContent = done + '/' + cat.items.length;
+      var fill = document.querySelector('[data-testid="cat-bar-' + (ci + 1) + '"]');
+      if (fill) {
+        fill.style.width = Math.round((done / cat.items.length) * 100) + '%';
+        if (fill.parentElement) fill.parentElement.setAttribute('aria-label', cat.title + ' 진행률 ' + done + '/' + cat.items.length);
+      }
+      var sec = document.querySelector('[data-testid="cat-' + (ci + 1) + '"]');
+      if (sec) sec.classList.toggle('cat-complete', done === cat.items.length);
+      var note = document.querySelector('[data-testid="cat-alldone-' + (ci + 1) + '"]');
+      if (note) note.hidden = !(state.filter && done === cat.items.length);
+    });
+
+    var coreBtns = elChecklist.querySelectorAll('button.item');
+    for (var i = 0; i < coreBtns.length; i++) {
+      var b = coreBtns[i];
+      b.hidden = state.filter && b.classList.contains('checked');
+    }
+    var rows = elCustomList.querySelectorAll('li.custom-row');
+    for (var j = 0; j < rows.length; j++) {
+      var row = rows[j];
+      var ib = row.querySelector('button.item');
+      row.hidden = state.filter && !!ib && ib.classList.contains('checked');
+      if (ib) ib.hidden = false;
+    }
+
+    if (doneAll === totalAll) elHeroNote.textContent = '모든 항목을 확인했어요. 빠진 항목이 없어요.';
+    else if (doneAll === 0) elHeroNote.textContent = '항목을 하나씩 확인하면 점수가 올라가요.';
+    else elHeroNote.textContent = '아직 확인하지 않은 항목이 ' + (totalAll - doneAll) + '개 있어요.';
+  }
+
+  function renderAll() {
+    elChecklist.innerHTML = '';
+    renderChecklist();
+    renderCustom();
+    elBtnFilterMissing.setAttribute('aria-checked', state.filter ? 'true' : 'false');
+    elFilterDesc.textContent = state.filter ? '빠진 항목만 표시하고 있어요.' : '체크한 항목을 숨기고 남은 항목만 보여줘요.';
+    updateAll();
+  }
+
+  // ---------- 체크 토글 (핵심 15항목) ----------
+  elChecklist.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button.item') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-item-id');
+    if (state.checked[id]) delete state.checked[id];
+    else state.checked[id] = true;
+    save();
+    applyItemVisual(btn, !!state.checked[id], !!state.checked[id]);
+    updateAll();
+  });
+
+  // ---------- 직접 추가 항목: 체크 / 삭제 ----------
+  elCustomList.addEventListener('click', function (ev) {
+    var del = ev.target.closest ? ev.target.closest('button[data-action="delete"]') : null;
+    if (del) {
+      // 더블탭 보호: 같은 자리에서 이어지는 두 번째 탭(ev.detail > 1)은 삭제하지 않는다
+      if (ev.detail > 1) return;
+      var li = del.closest('li[data-id]');
+      if (!li) return;
+      var id = li.getAttribute('data-id');
+      state.custom = state.custom.filter(function (c) { return c.id !== id; });
+      save();
+      renderCustom();
+      updateAddState();
+      updateAll();
+      showToast('직접 추가한 항목을 삭제했어요');
+      return;
+    }
+    var btn = ev.target.closest ? ev.target.closest('button.item') : null;
+    if (!btn) return;
+    var cid = btn.getAttribute('data-item-id');
+    var item = null;
+    state.custom.forEach(function (c) { if (c.id === cid) item = c; });
+    if (!item) return;
+    item.done = !item.done;
+    save();
+    applyItemVisual(btn, item.done, item.done);
+    updateAll();
+  });
+
+  function updateAddState() {
+    elBtnAddCustom.disabled = elCustomInput.value.trim().length === 0 || state.custom.length >= MAX_CUSTOM;
+  }
+  elCustomInput.addEventListener('input', updateAddState);
+  elCustomForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = elCustomInput.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!text) return;
+    if (state.custom.length >= MAX_CUSTOM) {
+      showToast('직접 추가 항목은 ' + MAX_CUSTOM + '개까지 넣을 수 있어요');
+      return;
+    }
+    state.custom.push({ id: makeId(), text: text, done: false });
+    save();
+    elCustomInput.value = '';
+    updateAddState();
+    renderCustom();
+    updateAll();
+    showToast('직접 추가 항목을 넣었어요');
+  });
+
+  // ---------- 빠진 항목만 보기 필터 ----------
+  elBtnFilterMissing.addEventListener('click', function () {
+    state.filter = !state.filter;
+    elBtnFilterMissing.setAttribute('aria-checked', state.filter ? 'true' : 'false');
+    elFilterDesc.textContent = state.filter ? '빠진 항목만 표시하고 있어요.' : '체크한 항목을 숨기고 남은 항목만 보여줘요.';
+    updateAll();
+  });
+
+  // ---------- 결과 한 장 요약 복사 ----------
+  function buildSummary() {
+    var coreDone = countCoreDone();
+    var customDone = countCustomDone();
+    var totalAll = CORE_TOTAL + state.custom.length;
+    var doneAll = coreDone + customDone;
+    var score = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+    var gradeLabel = score >= 85 ? '제출 준비 완료' : (score >= 60 ? '보통' : '보완 필요');
+    var lines = [];
+    lines.push('[제안서 체크리스트 결과]');
+    lines.push('점수: ' + score + '점 / 100점 (' + gradeLabel + ')');
+    lines.push('완료: 핵심 ' + coreDone + '/' + CORE_TOTAL + (state.custom.length ? ' · 직접 추가 ' + customDone + '/' + state.custom.length : ''));
+    var missing = [];
+    CATEGORIES.forEach(function (cat) {
+      var done = 0;
+      cat.items.forEach(function (it) { if (state.checked[it.id]) done++; });
+      lines.push('');
+      lines.push(cat.num + ' ' + cat.title + ' — ' + done + '/' + cat.items.length);
+      cat.items.forEach(function (it) {
+        var on = !!state.checked[it.id];
+        lines.push((on ? '[v] ' : '[ ] ') + it.text);
+        if (!on) missing.push(it.text);
+      });
+    });
+    if (state.custom.length) {
+      lines.push('');
+      lines.push('05 직접 추가한 항목 — ' + customDone + '/' + state.custom.length);
+      state.custom.forEach(function (c) {
+        lines.push((c.done ? '[v] ' : '[ ] ') + c.text);
+        if (!c.done) missing.push(c.text);
+      });
+    }
+    lines.push('');
+    if (missing.length) {
+      lines.push('빠진 항목 (' + missing.length + '개):');
+      missing.forEach(function (t) { lines.push('- ' + t); });
+    } else {
+      lines.push('빠진 항목 없음');
+    }
+    lines.push('');
+    lines.push('※ 단순 참고용 점검표이며 심사 결과를 보장하지 않습니다.');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    function done(ok) {
+      showToast(ok ? '결과 한 장 요약을 복사했어요' : '복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(!!fallbackCopy(text)); });
+    } else {
+      done(!!fallbackCopy(text));
+    }
+  }
+
+  elBtnCopySummary.addEventListener('click', function () {
+    copyText(buildSummary());
+  });
+
+  // ---------- 초기화 확인 시트 ----------
+  elBtnResetData.addEventListener('click', function () {
+    elConfirmModal.hidden = false;
+    sheetOpenedAt = Date.now();
+  });
+  elBtnCancelReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    elConfirmModal.hidden = true;
+  });
+  elConfirmModal.addEventListener('click', function (ev) {
+    if (ev.target === elConfirmModal && backdropAllowed()) elConfirmModal.hidden = true;
+  });
+  elBtnConfirmReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    state = defaultState();
+    save();
+    elCustomInput.value = '';
+    elConfirmModal.hidden = true;
+    renderAll();
+    updateAddState();
+    showToast('점검 내용을 모두 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elConfirmModal.hidden) elConfirmModal.hidden = true;
+  });
+
+  // ---------- 시작 ----------
+  renderAll();
+  updateAddState();
+})();
+</script>
+<script src="https://waffleweb.co/sdk.js" async></script>
+</body>
+</html>

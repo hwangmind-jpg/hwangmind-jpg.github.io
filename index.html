@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f1fb">
-<meta name="description" content="브릿지로컬라이즈 무료 미니앱 3종 — 공부 타이머, 월급·생활비 계산기, 약·걷기 수첩. 설치 없이 누르면 바로 열려요.">
-<title>브릿지로컬라이즈 · 무료 미니앱 3종</title>
+<meta name="description" content="브릿지로컬라이즈 무료 미니앱 5종 — 공부 타이머, 월급·생활비 계산기, 약·걷기 수첩, 제안서 체크리스트, 외주 견적 계산기. 설치 없이 누르면 바로 열려요.">
+<title>브릿지로컬라이즈 · 무료 미니앱 5종</title>
 <style>
   :root{
     --bg:#f3f1fb; --card:#ffffff; --card-2:#f1eefb; --line:#e4dff4; --line-strong:#c9c1e8;
@@ -15,6 +15,8 @@
     --c1:#4338ca; --c1-weak:#e9e5fb;
     --c2:#0b7353; --c2-weak:#e0f4ec;
     --c3:#2e6b4e; --c3-weak:#e3f0e6;
+    --c4:#2454c6; --c4-weak:#e5edfb;
+    --c5:#b4522a; --c5-weak:#fbeadf;
     --shadow:0 1px 2px rgba(37,28,89,.05), 0 14px 30px rgba(37,28,89,.07);
     color-scheme: light dark;
   }
@@ -26,6 +28,8 @@
       --c1:#a5b4fc; --c1-weak:#24264d;
       --c2:#4ade9b; --c2-weak:#153327;
       --c3:#7cc79e; --c3-weak:#1c3326;
+      --c4:#6d9bff; --c4-weak:#152648;
+      --c5:#f0895c; --c5-weak:#3a2318;
       --shadow:none;
     }
   }
@@ -67,12 +71,16 @@
   .app-card.c1 .app-icon{ background:var(--c1-weak); color:var(--c1); }
   .app-card.c2 .app-icon{ background:var(--c2-weak); color:var(--c2); }
   .app-card.c3 .app-icon{ background:var(--c3-weak); color:var(--c3); }
+  .app-card.c4 .app-icon{ background:var(--c4-weak); color:var(--c4); }
+  .app-card.c5 .app-icon{ background:var(--c5-weak); color:var(--c5); }
   .app-body{ flex:1 1 auto; min-width:0; }
   .app-title{ display:block; margin:0; font-size:1.08rem; font-weight:800; letter-spacing:-0.02em; line-height:1.35; }
   .app-desc{ display:block; margin:5px 0 0; font-size:.9rem; color:var(--text-2); line-height:1.5; }
   .app-go{ flex:0 0 auto; font-size:.86rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:7px 11px; border-radius:10px; white-space:nowrap; }
   .app-card.c2 .app-go{ color:var(--c2); background:var(--c2-weak); }
   .app-card.c3 .app-go{ color:var(--c3); background:var(--c3-weak); }
+  .app-card.c4 .app-go{ color:var(--c4); background:var(--c4-weak); }
+  .app-card.c5 .app-go{ color:var(--c5); background:var(--c5-weak); }
 
   .note{ margin-top:22px; padding:16px 16px; background:var(--card-2); border-radius:16px; }
   .note ul{ margin:0; padding:0; list-style:none; display:grid; gap:7px; }
@@ -95,8 +103,8 @@
   <main>
     <section class="hero">
       <p class="hero-eyebrow">무료 · 설치 없음 · 회원가입 없음</p>
-      <h1>누르면 바로 열리는<br><span class="accent">생활 미니앱 3종</span></h1>
-      <p>공부, 월급 관리, 약·걷기 기록까지. 복잡한 가입 없이 오늘 바로 써 보세요.</p>
+      <h1>누르면 바로 열리는<br><span class="accent">생활·업무 미니앱 5종</span></h1>
+      <p>공부, 월급 관리, 약·걷기 기록부터 제안서 점검, 외주 견적 계산까지. 복잡한 가입 없이 오늘 바로 써 보세요.</p>
     </section>
 
     <nav class="cards" aria-label="미니앱 목록">
@@ -129,6 +137,28 @@
         <span class="app-body">
           <span class="app-title">약·걷기 수첩</span>
           <span class="app-desc">큰 글씨로 걸음 수와 아침·점심·저녁 복약, 검진 날짜를 챙기는 수첩.</span>
+        </span>
+        <span class="app-go" aria-hidden="true">열기</span>
+      </a>
+
+      <a class="app-card c4" href="./proposal-checklist/">
+        <span class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L19 8v12.5H7z"></path><path d="M14.5 3.5V8H19"></path><path d="M9.8 14.2l2 2 3.6-4"></path></svg>
+        </span>
+        <span class="app-body">
+          <span class="app-title">제안서 체크리스트</span>
+          <span class="app-desc">제출 전 빠진 항목을 점검해 0~100점으로 보여주는 제안서 셀프 점검표.</span>
+        </span>
+        <span class="app-go" aria-hidden="true">열기</span>
+      </a>
+
+      <a class="app-card c5" href="./project-estimate-calc/">
+        <span class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3"></rect><path d="M8.5 7.5h7"></path><path d="M8.5 12h2.2"></path><path d="M13.3 12h2.2"></path><path d="M8.5 16.4h2.2"></path><path d="M13.3 16.4h2.2"></path></svg>
+        </span>
+        <span class="app-body">
+          <span class="app-title">외주 견적 계산기</span>
+          <span class="app-desc">작업 유형·분량·일정을 넣으면 예상 견적 구간과 작업 기간을 바로 계산해요.</span>
         </span>
         <span class="app-go" aria-hidden="true">열기</span>
       </a>
