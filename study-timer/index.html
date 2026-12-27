@@ -194,6 +194,18 @@
     .stat-card{ padding:12px 10px; gap:8px; }
     .stat-ico{ width:32px; height:32px; }
   }
+  /* ---------- 무료 배지 · 다른 무료 도구 보기 ---------- */
+  .hero-badges{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+  .hero-badges .today-badge{ margin-bottom:0; }
+  .free-badge{ display:inline-flex; align-items:center; padding:6px 11px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); border:1px solid var(--line); font-size:.78rem; font-weight:800; letter-spacing:-0.01em; line-height:1.3; white-space:nowrap; }
+  .more-tools{ margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .more-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .more-desc{ margin:6px 0 0; font-size:.84rem; color:var(--text-2); line-height:1.5; }
+  .more-hub{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin-top:12px; padding:0 14px; border-radius:14px; background:var(--accent); color:var(--on-accent); font-size:.94rem; font-weight:800; text-decoration:none; text-align:center; }
+  .more-hub:active{ transform:scale(.985); }
+  .more-links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .more-link{ flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card-2); color:var(--accent-strong); font-size:.84rem; font-weight:800; text-decoration:none; text-align:center; line-height:1.35; }
+  .more-link:active{ transform:scale(.985); }
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
@@ -215,9 +227,12 @@
   </header>
 
   <section class="hero">
-    <div class="today-badge" aria-label="오늘 집중 배지">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3-1.5 4.6-2.7 6.1C8 9.6 7.3 11 7.3 12.8A6.7 6.7 0 0 0 14 19.5a6.8 6.8 0 0 0 6.8-6.8c0-3.5-2.2-5.6-3.6-7.2-.5 1.2-1.3 2-2.2 2.3.3-2.2-.6-4.4-3-5.8z"></path></svg>
-      <span>오늘 집중 <b id="todayBadge" data-testid="today-badge">0</b>회</span>
+    <div class="hero-badges">
+      <div class="today-badge" aria-label="오늘 집중 배지">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 3-1.5 4.6-2.7 6.1C8 9.6 7.3 11 7.3 12.8A6.7 6.7 0 0 0 14 19.5a6.8 6.8 0 0 0 6.8-6.8c0-3.5-2.2-5.6-3.6-7.2-.5 1.2-1.3 2-2.2 2.3.3-2.2-.6-4.4-3-5.8z"></path></svg>
+        <span>오늘 집중 <b id="todayBadge" data-testid="today-badge">0</b>회</span>
+      </div>
+      <span class="free-badge" data-testid="free-badge">무료 · 설치 없음</span>
     </div>
     <h1 class="hero-title">오늘도 <span class="accent">10분</span>만,<br>집중해 볼까요?</h1>
     <p class="hero-sub" id="todaySummary" data-testid="today-summary">오늘 완료한 집중 세션이 아직 없어요</p>
@@ -294,15 +309,17 @@
     </form>
   </section>
 
-  <!-- [와플 등록용 정리] 앱인토스 SDK 광고 슬롯 미리보기 배너는 제거했습니다. 와플 SDK가 자체 광고를 처리합니다.
-  <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
-    <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
-    <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 화면 하단)</div>
-    <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 타이머와 루틴은 그대로 동작해요.</div>
-  </section>
-  -->
-
   <p class="disclaimer">이 앱은 공부·생활 기록을 돕는 참고용 타이머예요. 입력한 내용은 이 기기에만 저장되며, 집중 시간이나 성적을 보장하지 않아요.</p>
+
+  <section class="more-tools" aria-label="다른 무료 도구 보기">
+    <h2 class="more-title">다른 무료 도구 보기</h2>
+    <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 6종 전체 보기 →</a>
+    <div class="more-links">
+      <a class="more-link" href="https://hwangmind-jpg.github.io/health-walk-log/" data-testid="more-related-1">약·걷기 수첩</a>
+      <a class="more-link" href="https://hwangmind-jpg.github.io/pay-calc/" data-testid="more-related-2">월급·생활비 계산기</a>
+    </div>
+  </section>
 </div>
 
 <!-- 테마·설정 시트 -->
@@ -310,26 +327,25 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="sheet-handle"></div>
     <h2 class="sheet-title" id="settingsTitle">테마 고르기</h2>
-    <p class="sheet-sub">집중할 때 눈에 편한 색을 골라 보세요. 기본 테마는 무료이고, 나머지 두 가지는 리워드 광고를 끝까지 보면 열려요.</p>
+    <p class="sheet-sub">집중할 때 눈에 편한 색을 골라 보세요. 기본 테마는 무료이고, 나머지 두 가지는 짧은 광고를 끝까지 보면 열려요.</p>
     <div class="theme-grid" id="themeGrid" data-testid="theme-grid"></div>
     <button class="btn btn-ghost btn-block" id="btnCloseSettings" data-testid="btn-close-settings" type="button">닫기</button>
     <button class="text-btn danger" id="btnResetData" data-testid="btn-reset-data" type="button">타이머 기록·루틴 전체 초기화</button>
   </div>
 </div>
 
-<!-- 리워드 광고 슬롯 미리보기 시트 : 실제 연동 위치 = loadFullScreenAd → showFullScreenAd, onEvent(userEarnedReward)에서만 잠금 해제 -->
+<!-- 테마 잠금 해제 안내 시트 -->
 <div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-handle"></div>
-    <!-- [와플 등록용 정리] 앱인토스 SDK 배지 제거: <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div> -->
-    <h2 class="sheet-title" id="adTitle">리워드 광고로 테마 열기</h2>
-    <p class="sheet-sub" id="adDesc">광고를 끝까지 보면 선택한 테마가 잠금 해제돼요. 실제 앱에서는 리워드 광고의 userEarnedReward 이벤트가 왔을 때만 해제되도록 연동해요.</p>
+    <h2 class="sheet-title" id="adTitle">테마 잠금 해제</h2>
+    <p class="sheet-sub" id="adDesc">짧은 안내가 끝나면 선택한 테마의 잠금이 풀려요. 안내를 닫아도 기본 테마는 계속 무료로 쓸 수 있어요.</p>
     <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
-      <div class="ad-stub-label">광고 재생 중… (미리보기)</div>
+      <div class="ad-stub-label">안내가 끝나면 잠금이 풀려요…</div>
       <div class="ad-progress"><div class="ad-progress-bar" id="adProgressBar"></div></div>
       <div class="ad-stub-time">잠시만 기다려 주세요</div>
     </div>
-    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">광고 보고 잠금 해제 (미리보기)</button>
+    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">계속해서 열기</button>
     <button class="btn btn-ghost btn-block" id="btnCloseAd" data-testid="btn-close-ad" type="button">닫기</button>
   </div>
 </div>
@@ -794,7 +810,7 @@
         return '<span class="theme-swatch" style="background:' + c + '"></span>';
       }).join('') + '</span>';
       var meta = '<span class="theme-meta"><span class="theme-name">' + t.name + '</span><br><span class="theme-desc">' + t.desc + '</span></span>';
-      var st = active ? '<span class="theme-state">사용 중</span>' : (unlocked ? '<span class="theme-state">무료</span>' : '<span class="theme-state">광고로 열기</span>');
+      var st = active ? '<span class="theme-state">사용 중</span>' : (unlocked ? '<span class="theme-state">무료</span>' : '<span class="theme-state">광고 보고 열기</span>');
       btn.innerHTML = sw + meta + st;
       elThemeGrid.appendChild(btn);
     });
@@ -834,7 +850,7 @@
     }
   });
 
-  // ---------- 리워드 광고 미리보기 ----------
+  // ---------- 테마 잠금 해제 안내 ----------
   var pendingTheme = null;
   var adTimer = null;
   var adStart = 0;
@@ -844,7 +860,7 @@
     pendingTheme = t;
     adReturnToSettings = true;
     closeSheet(elSettingsModal);
-    elAdDesc.textContent = "'" + t.name + "' 테마를 열려면 리워드 광고를 끝까지 봐 주세요. 실제 앱에서는 광고를 끝까지 본(userEarnedReward) 경우에만 잠금이 풀려요.";
+    elAdDesc.textContent = "'" + t.name + "' 테마를 열려면 짧은 안내를 끝까지 봐 주세요. 안내가 끝나면 잠금이 풀려요.";
     elAdStub.hidden = true;
     elAdProgressBar.style.width = '0%';
     elBtnWatchAd.hidden = false;
@@ -935,17 +951,6 @@
 })();
 </script>
 
-<!--
-  [실제 앱인토스(SDK) 연동 위치 메모 - 실행되지 않는 안내 주석]
-  1) 리워드 광고(테마 잠금 해제): @apps-in-toss/web-framework 의 loadFullScreenAd / showFullScreenAd 사용.
-     - 화면 진입 시 loadFullScreenAd({ options:{ adGroupId: '콘솔에서 발급받은 광고 그룹 ID' }, onEvent, onError })로 미리 로드
-     - 사용자가 '광고 보고 잠금 해제'를 누르면 showFullScreenAd({ options:{ adGroupId: 같은 ID }, onEvent(e){ if (e.type === 'userEarnedReward') unlockTheme(); }, onError })
-     - 광고 재고 부족(1003)·제한 지면(1005)·failedToShow 에서도 잠금 해제 버튼을 숨기거나 안내만 하고, 기본 타이머는 항상 동작해야 함
-  2) 배너 광고: TossAds.initialize({ callbacks:{ onInitialized, onInitializationFailed } }) 후
-     TossAds.attachBanner('콘솔에서 발급받은 배너 광고 그룹 ID', '#bannerSlotBody', { theme:'auto', tone:'blackAndWhite', variant:'card', callbacks:{ onNoFill, onAdFailedToRender } })
-     - 광고를 못 불러오면(onNoFill / 실패) #bannerSlotBody를 숨겨 빈 공간이 남지 않게 함
-  3) 개발 중에는 테스트용 배너 ID('ait-ad-test-banner-id')로 먼저 확인할 수 있음.
--->
 <script src="https://waffleweb.co/sdk.js" async></script>
 </body>
 </html>

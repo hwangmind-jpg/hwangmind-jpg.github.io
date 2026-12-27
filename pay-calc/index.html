@@ -208,6 +208,17 @@
     .add-row .input{ padding:0 8px; }
     .btn-add{ min-width:52px; padding:0 8px; }
   }
+  /* ---------- 무료 배지 · 다른 무료 도구 보기 ---------- */
+  .free-badge{ display:inline-flex; align-items:center; padding:5px 10px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); border:1px solid var(--line); font-size:.76rem; font-weight:800; letter-spacing:-0.01em; line-height:1.3; white-space:nowrap; }
+  .free-badge-onhero{ margin-bottom:8px; background:rgba(255,255,255,.14); color:#ffffff; border:1px solid rgba(255,255,255,.30); }
+  .more-tools{ margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .more-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .more-desc{ margin:6px 0 0; font-size:.84rem; color:var(--text-2); line-height:1.5; }
+  .more-hub{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin-top:12px; padding:0 14px; border-radius:14px; background:var(--accent); color:var(--on-accent); font-size:.94rem; font-weight:800; text-decoration:none; text-align:center; }
+  .more-hub:active{ transform:scale(.985); }
+  .more-links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .more-link{ flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card-2); color:var(--accent-strong); font-size:.84rem; font-weight:800; text-decoration:none; text-align:center; line-height:1.35; }
+  .more-link:active{ transform:scale(.985); }
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
@@ -228,6 +239,7 @@
   <section class="card summary-card" id="summaryCard" aria-live="polite" aria-label="이번 달 남는 돈 요약">
     <div class="hero-top">
       <div>
+        <span class="free-badge free-badge-onhero" data-testid="free-badge">무료 · 설치 없음</span>
         <div class="summary-label">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15l4-5 3 3 4-6"></path></svg>
           이번 달 남는 돈
@@ -321,7 +333,7 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.4-3.2 7.6-8 9-4.8-1.4-8-4.6-8-9V6z"></path><path d="M9 12l2.2 2.2L15.4 9.8"></path></svg>
       상세 결과 보기 · 비상금 플랜
     </button>
-    <p class="gate-note">상세 결과를 열기 전에 광고 슬롯 미리보기가 한 번 나와요. 광고 없이도 볼 수 있어요.</p>
+    <p class="gate-note">상세 결과를 열기 전에 간단한 안내 화면이 한 번 나올 수 있어요. 원치 않으면 광고 없이 바로 볼 수 있어요.</p>
   </div>
 
   <section class="card detail-card" id="detailSection" data-testid="detail-section" hidden aria-label="상세 결과 비상금 플랜">
@@ -358,30 +370,31 @@
     <ul class="tips" id="tips" data-testid="tips"></ul>
   </section>
 
-  <!-- [와플 등록용 정리] 앱인토스 SDK 광고 슬롯 미리보기 배너는 제거했습니다. 와플 SDK가 자체 광고를 처리합니다.
-  <section class="ad-slot" data-testid="ad-slot-banner" aria-label="배너 광고 슬롯 미리보기">
-    <div class="ad-slot-tag">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div>
-    <div class="ad-slot-body" id="bannerSlotBody">배너 광고 자리 (TossAds.attachBanner · 결과 아래)</div>
-    <div class="ad-slot-note">실서비스에서는 이 자리에 배너가 표시돼요. 광고를 못 불러와도 계산기는 그대로 동작해요.</div>
-  </section>
-  -->
-
   <p class="disclaimer">이 계산기는 단순 참고용 가계 계산기이며 세무·재무·투자 자문을 대체하지 않습니다. 입력한 값은 이 기기에만 저장돼요.</p>
+
+  <section class="more-tools" aria-label="다른 무료 도구 보기">
+    <h2 class="more-title">다른 무료 도구 보기</h2>
+    <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 6종 전체 보기 →</a>
+    <div class="more-links">
+      <a class="more-link" href="https://hwangmind-jpg.github.io/project-estimate-calc/" data-testid="more-related-1">외주 견적 계산기</a>
+      <a class="more-link" href="https://hwangmind-jpg.github.io/grant-match-calc/" data-testid="more-related-2">지원사업 자격 확인기</a>
+    </div>
+  </section>
 </div>
 
-<!-- 상세 결과 보기 전 광고 슬롯 미리보기: 실제 연동 위치 = loadFullScreenAd → showFullScreenAd (전면형) -->
+<!-- 상세 결과를 열기 전 안내 시트 -->
 <div class="modal-backdrop" id="adModal" data-testid="ad-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
     <div class="sheet-handle"></div>
-    <!-- [와플 등록용 정리] 앱인토스 SDK 배지 제거: <div class="ad-badge">광고 슬롯 미리보기 · 실제 앱인토스 SDK 연동 위치</div> -->
     <h2 class="sheet-title" id="adTitle">상세 결과를 보기 전에</h2>
-    <p class="sheet-sub">전면 광고 미리보기예요. 실제 앱에서는 상세 결과로 넘어가기 전에 광고를 미리 불러 두고(loadFullScreenAd) 화면에 보여줘요(showFullScreenAd). 광고 없이 바로 볼 수도 있어요.</p>
+    <p class="sheet-sub">광고를 끝까지 보면 상세 결과가 열려요. 광고 없이도 바로 볼 수 있어요.</p>
     <div class="ad-stub" id="adStub" data-testid="ad-stub" hidden>
-      <div class="ad-stub-label">광고 재생 중… (미리보기)</div>
+      <div class="ad-stub-label">광고 재생 중…</div>
       <div class="ad-progress"><div class="ad-progress-bar" id="adProgressBar"></div></div>
       <div class="ad-stub-time">잠시만 기다려 주세요</div>
     </div>
-    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">광고 보고 상세 결과 보기 (미리보기)</button>
+    <button class="btn btn-primary btn-block" id="btnWatchAd" data-testid="btn-watch-ad" type="button">광고 보고 상세 결과 보기</button>
     <button class="btn btn-ghost btn-block" id="btnSkipAd" data-testid="btn-skip-ad" type="button">광고 없이 상세 결과 보기</button>
     <button class="text-btn" id="btnCloseAd" data-testid="btn-close-ad" type="button" style="width:100%;text-align:center;">닫기</button>
   </div>
@@ -866,7 +879,7 @@
     showToast('남는 돈 자동 계산으로 되돌렸어요');
   });
 
-  // ---------- 상세 결과 열기 + 광고 슬롯 미리보기 ----------
+  // ---------- 상세 결과 열기 + 광고 안내 ----------
   function revealDetail() {
     detailOpen = true;
     elDetailSection.hidden = false;
@@ -949,15 +962,6 @@
 })();
 </script>
 
-<!--
-  [실제 앱인토스(SDK) 연동 위치 메모 - 실행되지 않는 안내 주석]
-  1) 상세 결과 보기 전 전면 광고: @apps-in-toss/web-framework 의 loadFullScreenAd / showFullScreenAd
-     - 상세 버튼을 누르기 전(또는 화면 진입 시) loadFullScreenAd({ options:{ adGroupId:'콘솔 발급 ID' }, onEvent(e){ if (e.type==='loaded') ... }, onError })
-     - 버튼을 누르면 showFullScreenAd({ options:{ adGroupId: 같은 ID }, onEvent(e){ if (e.type==='dismissed' || e.type==='userEarnedReward') revealDetail(); }, onError(){ revealDetail(); } })
-     - 광고 실패·재고 부족(1003)·제한 지면(1005)에서도 상세 결과는 그대로 열 수 있어야 함(광고 없이 보기 버튼 유지)
-  2) 배너 광고: TossAds.initialize() 후 TossAds.attachBanner('콘솔 발급 배너 광고 그룹 ID', '#bannerSlotBody', { theme:'auto', tone:'blackAndWhite', variant:'card', callbacks:{ onNoFill(){ /* 광고 영역 숨김 */ } } })
-     - 개발 중 테스트 배너 ID: 'ait-ad-test-banner-id'
--->
 <script src="https://waffleweb.co/sdk.js" async></script>
 </body>
 </html>
