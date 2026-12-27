@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f1fb">
-<meta name="description" content="브릿지로컬라이즈 무료 미니앱 5종 — 공부 타이머, 월급·생활비 계산기, 약·걷기 수첩, 제안서 체크리스트, 외주 견적 계산기. 설치 없이 누르면 바로 열려요.">
-<title>브릿지로컬라이즈 · 무료 미니앱 5종</title>
+<meta name="description" content="브릿지로컬라이즈 무료 미니앱 6종 — 공부 타이머, 월급·생활비 계산기, 약·걷기 수첩, 제안서 체크리스트, 외주 견적 계산기, 지원사업 자격 확인기. 설치 없이 누르면 바로 열려요.">
+<title>브릿지로컬라이즈 · 무료 미니앱 6종</title>
 <style>
   :root{
     --bg:#f3f1fb; --card:#ffffff; --card-2:#f1eefb; --line:#e4dff4; --line-strong:#c9c1e8;
@@ -17,6 +17,7 @@
     --c3:#2e6b4e; --c3-weak:#e3f0e6;
     --c4:#2454c6; --c4-weak:#e5edfb;
     --c5:#b4522a; --c5-weak:#fbeadf;
+    --c6:#7d560d; --c6-weak:#fbf1da;
     --shadow:0 1px 2px rgba(37,28,89,.05), 0 14px 30px rgba(37,28,89,.07);
     color-scheme: light dark;
   }
@@ -30,6 +31,7 @@
       --c3:#7cc79e; --c3-weak:#1c3326;
       --c4:#6d9bff; --c4-weak:#152648;
       --c5:#f0895c; --c5-weak:#3a2318;
+      --c6:#f8d694; --c6-weak:#32270f;
       --shadow:none;
     }
   }
@@ -73,6 +75,7 @@
   .app-card.c3 .app-icon{ background:var(--c3-weak); color:var(--c3); }
   .app-card.c4 .app-icon{ background:var(--c4-weak); color:var(--c4); }
   .app-card.c5 .app-icon{ background:var(--c5-weak); color:var(--c5); }
+  .app-card.c6 .app-icon{ background:var(--c6-weak); color:var(--c6); }
   .app-body{ flex:1 1 auto; min-width:0; }
   .app-title{ display:block; margin:0; font-size:1.08rem; font-weight:800; letter-spacing:-0.02em; line-height:1.35; }
   .app-desc{ display:block; margin:5px 0 0; font-size:.9rem; color:var(--text-2); line-height:1.5; }
@@ -81,6 +84,7 @@
   .app-card.c3 .app-go{ color:var(--c3); background:var(--c3-weak); }
   .app-card.c4 .app-go{ color:var(--c4); background:var(--c4-weak); }
   .app-card.c5 .app-go{ color:var(--c5); background:var(--c5-weak); }
+  .app-card.c6 .app-go{ color:var(--c6); background:var(--c6-weak); }
 
   .note{ margin-top:22px; padding:16px 16px; background:var(--card-2); border-radius:16px; }
   .note ul{ margin:0; padding:0; list-style:none; display:grid; gap:7px; }
@@ -103,8 +107,8 @@
   <main>
     <section class="hero">
       <p class="hero-eyebrow">무료 · 설치 없음 · 회원가입 없음</p>
-      <h1>누르면 바로 열리는<br><span class="accent">생활·업무 미니앱 5종</span></h1>
-      <p>공부, 월급 관리, 약·걷기 기록부터 제안서 점검, 외주 견적 계산까지. 복잡한 가입 없이 오늘 바로 써 보세요.</p>
+      <h1>누르면 바로 열리는<br><span class="accent">생활·업무 미니앱 6종</span></h1>
+      <p>공부, 월급 관리, 약·걷기 기록부터 제안서 점검, 외주 견적 계산, 지원사업 자격 확인까지. 복잡한 가입 없이 오늘 바로 써 보세요.</p>
     </section>
 
     <nav class="cards" aria-label="미니앱 목록">
@@ -159,6 +163,17 @@
         <span class="app-body">
           <span class="app-title">외주 견적 계산기</span>
           <span class="app-desc">작업 유형·분량·일정을 넣으면 예상 견적 구간과 작업 기간을 바로 계산해요.</span>
+        </span>
+        <span class="app-go" aria-hidden="true">열기</span>
+      </a>
+
+      <a class="app-card c6" href="./grant-match-calc/">
+        <span class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.6c0 4.3-2.9 7.7-7 9.1-4.1-1.4-7-4.8-7-9.1V5.8z"></path><path d="M9 11.8l2.2 2.2 3.8-4.2"></path></svg>
+        </span>
+        <span class="app-body">
+          <span class="app-title">지원사업 자격 확인기</span>
+          <span class="app-desc">창업 단계·연령·분야를 고르면 맞는 2027 공공 지원사업 유형과 준비 체크를 바로 보여줘요.</span>
         </span>
         <span class="app-go" aria-hidden="true">열기</span>
       </a>
