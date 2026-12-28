@@ -4,36 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#edf1f6">
+<meta name="theme-color" content="#F2F4F6">
 <title>제안서 체크리스트</title>
 <style>
   :root{
-    --bg:#edf1f6; --card:#ffffff; --card-2:#f4f7fb; --line:#dfe6ef; --line-strong:#bcc9d9;
-    --text:#0f1b2d; --text-2:#41526a; --text-3:#586a82;
-    --blue:#2454c6; --blue-strong:#1b3f99; --blue-weak:#e5edfb; --on-blue:#ffffff;
-    --emerald:#0b7a55; --emerald-strong:#075c40; --emerald-weak:#e0f3ea; --on-emerald:#ffffff;
-    --amber:#a85a08; --amber-strong:#7d4305; --amber-weak:#fdf0dc;
-    --navy:#0f1f36; --navy-2:#1b3a63;
-    --on-navy:#ffffff; --on-navy-2:#c9d7e9; --on-navy-3:#a7bad2;
-    --hero-bg:linear-gradient(155deg,#17335b 0%,#0f1f36 72%);
-    --grade-low:#f6c453; --grade-mid:#9cc2ff; --grade-ready:#6fe3b6;
-    --danger:#b4233a;
-    --shadow:0 1px 2px rgba(15,27,45,.05), 0 12px 28px rgba(15,27,45,.07);
-    --sheet-shadow:0 -12px 40px rgba(8,18,34,.28);
+    color-scheme: light dark;
+    --bg:#F2F4F6; --card:#FFFFFF; --card-2:#F2F4F6; --line:#E5E8EB; --line-strong:#D1D6DB;
+    --text:#191F28; --text-2:#4E5968; --text-3:#636E7C;
+    --accent:#3182F6; --accent-strong:#1B64DA; --accent-weak:#E8F3FF; --on-accent:#FFFFFF;
+    --btn-bg:#3182F6;
+    --ok:#03B26C; --ok-ink:#037A4D; --ok-weak:#E8FAF2; --ok-border:#8FE0BF;
+    --warn:#F59E0B; --warn-ink:#8A5A00; --warn-weak:#FFF7E6;
+    --danger:#F04452; --danger-ink:#C5232F; --danger-weak:#FFECEE;
+    --shadow:0 1px 2px rgba(0,0,0,.03); --sheet-shadow:0 -8px 28px rgba(0,0,0,.16);
+    --hero-bg:none;
+    --blue:#3182F6; --blue-strong:#1B64DA; --blue-weak:#E8F3FF; --on-blue:#FFFFFF;
+    --emerald:#03B26C; --emerald-strong:#037A4D; --emerald-weak:#E8FAF2; --on-emerald:#FFFFFF;
+    --amber:#F59E0B; --amber-strong:#8A5A00; --amber-weak:#FFF7E6;
+    --navy:#1B64DA; --navy-2:#1B64DA; --on-navy:#FFFFFF; --on-navy-2:#E6EEFF; --on-navy-3:#E6EEFF;
+    --grade-low:#FFFFFF; --grade-mid:#FFFFFF; --grade-ready:#FFFFFF;
+    --brand-bg:#E8F3FF; --brand-ink:#1B64DA;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#080d15; --card:#111a27; --card-2:#182332; --line:#233247; --line-strong:#354960;
-      --text:#eef3fa; --text-2:#b6c4d8; --text-3:#92a5bc;
-      --blue:#6d9bff; --blue-strong:#a9c4ff; --blue-weak:#152648; --on-blue:#06122e;
-      --emerald:#34d399; --emerald-strong:#6ee7b7; --emerald-weak:#0e3226; --on-emerald:#04241a;
-      --amber:#fbbf24; --amber-strong:#fcd34d; --amber-weak:#38290c;
-      --navy:#0e2139; --navy-2:#12304f;
-      --on-navy:#ffffff; --on-navy-2:#c9d7e9; --on-navy-3:#a7bad2;
-      --hero-bg:linear-gradient(155deg,#14304f 0%,#0c1c31 74%);
-      --grade-low:#f6c453; --grade-mid:#9cc2ff; --grade-ready:#6fe3b6;
-      --danger:#ff8f9d;
-      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+      --bg:#101012; --card:#1C1C1E; --card-2:#26262A; --line:#2E2E32; --line-strong:#3E3E45;
+      --text:#F2F4F6; --text-2:#B0B8C1; --text-3:#8B95A1;
+      --accent:#4B93FF; --accent-strong:#7FB2FF; --accent-weak:#1A2A45; --on-accent:#FFFFFF;
+      --btn-bg:#4B93FF;
+      --ok:#2ED187; --ok-ink:#5FE0A8; --ok-weak:#123A2C; --ok-border:#2A6B50;
+      --warn:#F5B73B; --warn-ink:#FFD27A; --warn-weak:#3A2F12;
+      --danger:#FF6B76; --danger-ink:#FF9AA3; --danger-weak:#3B1B20;
+      --shadow:none; --sheet-shadow:0 -8px 28px rgba(0,0,0,.5);
+      --hero-bg:none;
+      --blue:#4B93FF; --blue-strong:#7FB2FF; --blue-weak:#1A2A45; --on-blue:#FFFFFF;
+      --emerald:#2ED187; --emerald-strong:#5FE0A8; --emerald-weak:#123A2C; --on-emerald:#FFFFFF;
+      --amber:#F5B73B; --amber-strong:#FFD27A; --amber-weak:#3A2F12;
+      --navy:#1B64DA; --navy-2:#1B64DA; --on-navy:#FFFFFF; --on-navy-2:#E6EEFF; --on-navy-3:#E6EEFF;
+      --grade-low:#FFFFFF; --grade-mid:#FFFFFF; --grade-ready:#FFFFFF;
+      --brand-bg:#1A2A45; --brand-ink:#7FB2FF;
     }
   }
 
@@ -209,6 +217,79 @@
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
+
+  /* =====================================================================
+     v3 TOSS UNIFIED DESIGN — 공통 (클린 미니멀 · 토스 블루 #3182F6)
+     ===================================================================== */
+  html{ -webkit-text-size-adjust:100%; }
+  body{ background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; transition:none; }
+  .app{ padding-left:16px; padding-right:16px; }
+  .appbar{ min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand-mark{ background:var(--brand-bg) !important; background-image:none !important; color:var(--brand-ink) !important; box-shadow:none !important; border-radius:12px; }
+  .brand-name{ color:var(--text); }
+  .icon-btn{ background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:14px; color:var(--text); }
+  .card, .more-tools, .hub, .note, .cta-card, .summary-card, .hero{ border-radius:20px; }
+  .card{ padding:20px; margin-top:12px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .more-tools, .hub{ margin-top:14px; padding:20px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .card-head{ margin-bottom:12px; }
+  .card-title{ color:var(--text); letter-spacing:-0.02em; }
+  .pill{ background:var(--accent-weak); color:var(--accent-strong); font-weight:800; border-radius:999px; }
+  .free-badge{ display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); border:0; font-size:.78rem; font-weight:800; line-height:1.3; white-space:nowrap; }
+  .free-badge-onhero{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .btn{ min-height:48px; border-radius:14px; font-size:1.17rem; font-weight:800; box-shadow:none; }
+  .btn-lg{ min-height:52px; }
+  .btn-primary, .gate-btn{ background:var(--btn-bg); background-image:none !important; color:#FFFFFF !important; box-shadow:none !important; border:0; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-outline{ background:var(--accent-weak); color:var(--accent-strong); border:0; }
+  .btn-add{ min-height:48px; }
+  .more-hub{ min-height:50px; border-radius:14px; font-size:1.17rem; font-weight:800; background:var(--btn-bg); background-image:none; color:#FFFFFF; box-shadow:none; }
+  .more-link{ min-height:44px; border-radius:12px; background:var(--card-2); border:1px solid var(--line); color:var(--accent-strong); font-weight:800; }
+  .more-title{ color:var(--text); }
+  .more-desc{ color:var(--text-2); }
+  .input{ border:1px solid var(--line-strong); border-radius:12px; background:var(--card); }
+  .input:focus{ outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent); }
+  .seg{ background:var(--card-2); border-radius:14px; }
+  .seg-btn{ border-radius:10px; color:var(--text-2); }
+  .seg-btn.active{ background:var(--accent-weak); color:var(--accent-strong); box-shadow:none; font-weight:800; }
+  .seg-btn.active small{ color:var(--accent-strong); }
+  .switch::before{ background:var(--line-strong); }
+  .switch-thumb{ background:#FFFFFF; }
+  .modal-backdrop{ background:rgba(17,19,23,.55); }
+  .sheet{ background:var(--card); border-radius:24px 24px 0 0; box-shadow:var(--sheet-shadow); }
+  .sheet-handle{ background:var(--line-strong); }
+  .sheet-title{ color:var(--text); }
+  .sheet-sub{ color:var(--text-2); }
+  .toast{ background:#191F28; color:#FFFFFF; border-radius:14px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  .disclaimer, .source-note{ color:var(--text-2); }
+  .ad-slot{ border:1px dashed var(--line-strong); border-radius:20px; background:var(--card); }
+  .ad-slot-tag, .ad-badge{ background:var(--accent-weak); color:var(--accent-strong); border-radius:8px; }
+  .ad-slot-body, .ad-stub{ background:var(--card-2); color:var(--text-2); border:0; }
+  .kv dt, .kv-list dt{ color:var(--text-2); }
+  .kv dd{ color:var(--text); }
+  @media (prefers-color-scheme: dark){
+    .card, .more-tools, .hub{ border-color:rgba(255,255,255,.06); }
+    .toast{ background:#F2F4F6; color:#191F28; }
+    .modal-backdrop{ background:rgba(0,0,0,.62); }
+  }
+
+  /* v3 04 — 제안서 체크리스트 */
+  .hero{ background:#1B64DA !important; background-image:none !important; border:0 !important; box-shadow:none !important; border-radius:20px; padding:20px; }
+  .hero-score{ font-family:Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight:800; color:#FFFFFF; letter-spacing:-0.03em; }
+  .hero-score-unit{ color:#FFFFFF; }
+  .hero-score-max{ color:var(--on-navy-2); }
+  .grade-badge[data-grade="low"], .grade-badge[data-grade="mid"], .grade-badge[data-grade="ready"]{ color:#FFFFFF; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.40); }
+  .gauge-track{ stroke:rgba(255,255,255,.28); }
+  .hero .gauge-progress, .hero[data-grade="low"] .gauge-progress, .hero[data-grade="mid"] .gauge-progress, .hero[data-grade="ready"] .gauge-progress{ stroke:#FFFFFF; }
+  .gauge-center span{ color:#FFFFFF; }
+  .gauge-center small{ color:var(--on-navy-2); }
+  .chip{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.16); color:#FFFFFF; }
+  .chip b{ color:#FFFFFF; }
+  .hero-note{ color:var(--on-navy-2); }
+  .cat-num{ font-family:Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color:var(--blue-strong); font-weight:800; }
+  .item{ border:1px solid var(--line); border-radius:14px; }
+  .b2b-card{ background:var(--accent-weak); border:0; }
+  .b2b-link{ background:#1B64DA; font-size:1.05rem; }
+  .b2b-note{ color:var(--text-2); }
 </style>
 </head>
 <body>
@@ -302,7 +383,7 @@
   <section class="more-tools" aria-label="다른 무료 도구 보기">
     <h2 class="more-title">다른 무료 도구 보기</h2>
     <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
-    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 6종 전체 보기 →</a>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 8종 전체 보기 →</a>
     <div class="more-links">
       <a class="more-link" href="https://hwangmind-jpg.github.io/grant-match-calc/" data-testid="more-related-1">지원사업 자격 확인기</a>
       <a class="more-link" href="https://hwangmind-jpg.github.io/project-estimate-calc/" data-testid="more-related-2">외주 견적 계산기</a>

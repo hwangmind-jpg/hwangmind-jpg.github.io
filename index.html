@@ -4,41 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f1fb">
+<meta name="theme-color" content="#F2F4F6">
 <meta name="description" content="브릿지로컬라이즈 무료 미니앱 8종 — 공부 타이머, 월급·생활비 계산기, 약·걷기 수첩, 제안서 체크리스트, 외주 견적 계산기, 지원사업 자격 확인기, 상세페이지 점검기, 반복업무·챗봇 ROI 계산기. 설치 없이 누르면 바로 열려요.">
 <title>브릿지로컬라이즈 · 무료 미니앱 8종</title>
 <style>
   :root{
-    --bg:#f3f1fb; --card:#ffffff; --card-2:#f1eefb; --line:#e4dff4; --line-strong:#c9c1e8;
-    --text:#1d1b33; --text-2:#4b4866; --text-3:#5f5b7a;
-    --accent:#4338ca; --accent-strong:#2f2a86; --accent-weak:#e9e5fb; --on-accent:#ffffff;
-    --c1:#4338ca; --c1-weak:#e9e5fb;
-    --c2:#0b7353; --c2-weak:#e0f4ec;
-    --c3:#2e6b4e; --c3-weak:#e3f0e6;
-    --c4:#2454c6; --c4-weak:#e5edfb;
-    --c5:#b4522a; --c5-weak:#fbeadf;
-    --c6:#7d560d; --c6-weak:#fbf1da;
-    --c7:#c63d10; --c7-weak:#fdeae1;
-    --c8:#087a5b; --c8-weak:#e3f7ee;
-    --shadow:0 1px 2px rgba(37,28,89,.05), 0 14px 30px rgba(37,28,89,.07);
     color-scheme: light dark;
+    --bg:#F2F4F6; --card:#FFFFFF; --card-2:#F2F4F6; --line:#E5E8EB; --line-strong:#D1D6DB;
+    --text:#191F28; --text-2:#4E5968; --text-3:#636E7C;
+    --accent:#3182F6; --accent-strong:#1B64DA; --accent-weak:#E8F3FF; --on-accent:#FFFFFF;
+    --c1:#4B57D8; --c1-weak:#EEF1FF;
+    --c2:#0B8073; --c2-weak:#E3F5F3;
+    --c3:#167952; --c3-weak:#E7F5EC;
+    --c4:#1B64DA; --c4-weak:#E8F3FF;
+    --c5:#B54A1A; --c5-weak:#FFF0E5;
+    --c6:#8A5F12; --c6-weak:#FFF6E0;
+    --c7:#C23B2B; --c7-weak:#FFECEE;
+    --c8:#5B4BD6; --c8-weak:#EFEDFF;
+    --shadow:0 1px 2px rgba(0,0,0,.03);
+    --brand-bg:#E8F3FF; --brand-ink:#1B64DA;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0d0e1c; --card:#181a2c; --card-2:#22253c; --line:#2c3050; --line-strong:#3d4270;
-      --text:#f3f2fb; --text-2:#c2c3da; --text-3:#a3a5c4;
-      --accent:#a5b4fc; --accent-strong:#c7d2fe; --accent-weak:#24264d; --on-accent:#10102a;
-      --c1:#a5b4fc; --c1-weak:#24264d;
-      --c2:#4ade9b; --c2-weak:#153327;
-      --c3:#7cc79e; --c3-weak:#1c3326;
-      --c4:#6d9bff; --c4-weak:#152648;
-      --c5:#f0895c; --c5-weak:#3a2318;
-      --c6:#f8d694; --c6-weak:#32270f;
-      --c7:#ff8055; --c7-weak:#3a1d12;
-      --c8:#34d399; --c8-weak:#103a2e;
+      --bg:#101012; --card:#1C1C1E; --card-2:#26262A; --line:#2E2E32; --line-strong:#3E3E45;
+      --text:#F2F4F6; --text-2:#B0B8C1; --text-3:#8B95A1;
+      --accent:#4B93FF; --accent-strong:#7FB2FF; --accent-weak:#1A2A45; --on-accent:#FFFFFF;
+      --c1:#A3ACFF; --c1-weak:#23264A;
+      --c2:#67D8C8; --c2-weak:#12332F;
+      --c3:#7BDBB4; --c3-weak:#143024;
+      --c4:#7FB2FF; --c4-weak:#1A2A45;
+      --c5:#FFB28C; --c5-weak:#3A2418;
+      --c6:#F3CC7B; --c6-weak:#33290F;
+      --c7:#FF9E94; --c7-weak:#3B1E1E;
+      --c8:#B3ABFF; --c8-weak:#26214D;
       --shadow:none;
+      --brand-bg:#1A2A45; --brand-ink:#7FB2FF;
     }
   }
+
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   html{ -webkit-text-size-adjust:100%; }
@@ -103,6 +106,36 @@
   footer{ margin-top:26px; text-align:center; color:var(--text-3); font-size:.82rem; line-height:1.6; }
   footer strong{ color:var(--text-2); font-weight:800; }
   footer .footer-note{ margin:10px 0 0; padding-top:10px; border-top:1px solid var(--line); color:var(--text-2); font-size:.82rem; line-height:1.55; }
+
+  /* ===== v3 TOSS UNIFIED DESIGN — 허브 ===== */
+  body{ font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:520px; padding:0 16px calc(40px + env(safe-area-inset-bottom)); }
+  .brand-mark{ width:38px; height:38px; border-radius:12px; background:var(--brand-bg); color:var(--brand-ink); box-shadow:none; }
+  .hero{ padding:22px 2px 4px; }
+  .hero-eyebrow{ background:var(--accent-weak); color:var(--accent-strong); border-radius:999px; padding:6px 11px; font-size:.8rem; font-weight:800; }
+  .hero h1{ font-size:1.7rem; margin-top:14px; }
+  .hero h1 .accent{ color:var(--accent-strong); }
+  .hero p{ color:var(--text-2); }
+  .cards{ gap:12px; margin-top:20px; }
+  .app-card{ padding:18px 16px; gap:14px; min-height:92px; border:1px solid rgba(0,0,0,.04); border-radius:20px; background:var(--card); box-shadow:var(--shadow); }
+  .app-card:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  @media (hover:hover){ .app-card:hover{ border-color:var(--line-strong); } }
+  .app-icon{ width:52px; height:52px; border-radius:16px; }
+  .app-card.c8 .app-icon{ background:var(--c8-weak); color:var(--c8); box-shadow:none; }
+  .app-title{ color:var(--text); }
+  .app-desc{ color:var(--text-2); }
+  .app-go{ font-size:.8rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:6px 10px; border-radius:999px; }
+  .app-card.c2 .app-go, .app-card.c3 .app-go, .app-card.c4 .app-go, .app-card.c5 .app-go, .app-card.c6 .app-go, .app-card.c7 .app-go, .app-card.c8 .app-go{ color:var(--accent-strong); background:var(--accent-weak); }
+  .app-badge{ background:var(--accent-weak); color:var(--accent-strong); border-radius:999px; padding:3px 9px; font-size:.72rem; font-weight:800; }
+  .note{ margin-top:20px; padding:18px 16px; background:var(--card); border:1px solid rgba(0,0,0,.04); border-radius:20px; box-shadow:var(--shadow); }
+  .note li{ color:var(--text-2); }
+  .note li::before{ background:var(--accent); }
+  footer{ color:var(--text-3); }
+  footer strong{ color:var(--text-2); }
+  footer .footer-note{ border-top:1px solid var(--line); color:var(--text-2); }
+  @media (prefers-color-scheme: dark){
+    .app-card, .note{ border-color:rgba(255,255,255,.06); }
+  }
 </style>
 </head>
 <body>

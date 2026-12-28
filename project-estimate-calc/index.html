@@ -4,36 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#eff0ec">
+<meta name="theme-color" content="#F2F4F6">
 <title>외주 견적 계산기</title>
 <style>
   :root{
-    --bg:#eff0ec; --card:#ffffff; --card-2:#f4f3ee; --line:#e0ded4; --line-strong:#c4c1b4;
-    --text:#16201d; --text-2:#45524d; --text-3:#5d6b65;
-    --accent:#b4522a; --accent-strong:#8f3d1b; --accent-weak:#fbeadf; --on-accent:#ffffff;
-    --green:#1f5f4a; --green-strong:#164737; --green-weak:#e2f0ea; --on-green:#ffffff;
-    --gold:#8a5f12; --gold-strong:#6c4a0c; --gold-weak:#f8eed6;
-    --hero:#1c2825; --hero-2:#23443a;
-    --on-hero:#ffffff; --on-hero-2:#c9d6d0; --on-hero-3:#a7b8b1;
-    --hero-bg:linear-gradient(150deg,#27463c 0%,#1c2825 68%);
-    --c-plan:#e3b04b; --c-prod:#58b894; --c-rev:#e07850; --c-rush:#d9c9a8;
-    --danger:#a5283a;
-    --shadow:0 1px 2px rgba(22,32,29,.05), 0 12px 28px rgba(22,32,29,.07);
-    --sheet-shadow:0 -12px 40px rgba(12,20,18,.3);
+    color-scheme: light dark;
+    --bg:#F2F4F6; --card:#FFFFFF; --card-2:#F2F4F6; --line:#E5E8EB; --line-strong:#D1D6DB;
+    --text:#191F28; --text-2:#4E5968; --text-3:#636E7C;
+    --accent:#3182F6; --accent-strong:#1B64DA; --accent-weak:#E8F3FF; --on-accent:#FFFFFF;
+    --btn-bg:#3182F6;
+    --ok:#03B26C; --ok-ink:#037A4D; --ok-weak:#E8FAF2; --ok-border:#8FE0BF;
+    --warn:#F59E0B; --warn-ink:#8A5A00; --warn-weak:#FFF7E6;
+    --danger:#F04452; --danger-ink:#C5232F; --danger-weak:#FFECEE;
+    --shadow:0 1px 2px rgba(0,0,0,.03); --sheet-shadow:0 -8px 28px rgba(0,0,0,.16);
+    --hero-bg:none;
+    --green:#03B26C; --green-strong:#037A4D; --green-weak:#E8FAF2; --on-green:#FFFFFF;
+    --gold:#8A5A00; --gold-strong:#8A5A00; --gold-weak:#FFF7E6;
+    --hero:#1B64DA; --hero-2:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF; --on-hero-3:#E6EEFF;
+    --c-plan:#FFD166; --c-prod:#7BE0B4; --c-rev:#FF9AA3; --c-rush:#C9D8FF;
+    --brand-bg:#FFF0E5; --brand-ink:#B54A1A;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0c100f; --card:#151c19; --card-2:#1c2622; --line:#28332e; --line-strong:#3a4a43;
-      --text:#eef2ef; --text-2:#b6c3bd; --text-3:#93a39c;
-      --accent:#f0895c; --accent-strong:#ffb18d; --accent-weak:#3a2318; --on-accent:#2a1408;
-      --green:#5cc39c; --green-strong:#8ee0c0; --green-weak:#123028; --on-green:#052018;
-      --gold:#e3b45c; --gold-strong:#f3d08a; --gold-weak:#33280f;
-      --hero:#16211d; --hero-2:#1d3a31;
-      --on-hero:#ffffff; --on-hero-2:#c3d2cb; --on-hero-3:#9fb3ab;
-      --hero-bg:linear-gradient(150deg,#21443a 0%,#141e1b 70%);
-      --c-plan:#e3b04b; --c-prod:#58b894; --c-rev:#e07850; --c-rush:#d9c9a8;
-      --danger:#ff8f9d;
-      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+      --bg:#101012; --card:#1C1C1E; --card-2:#26262A; --line:#2E2E32; --line-strong:#3E3E45;
+      --text:#F2F4F6; --text-2:#B0B8C1; --text-3:#8B95A1;
+      --accent:#4B93FF; --accent-strong:#7FB2FF; --accent-weak:#1A2A45; --on-accent:#FFFFFF;
+      --btn-bg:#4B93FF;
+      --ok:#2ED187; --ok-ink:#5FE0A8; --ok-weak:#123A2C; --ok-border:#2A6B50;
+      --warn:#F5B73B; --warn-ink:#FFD27A; --warn-weak:#3A2F12;
+      --danger:#FF6B76; --danger-ink:#FF9AA3; --danger-weak:#3B1B20;
+      --shadow:none; --sheet-shadow:0 -8px 28px rgba(0,0,0,.5);
+      --hero-bg:none;
+      --green:#2ED187; --green-strong:#5FE0A8; --green-weak:#123A2C; --on-green:#FFFFFF;
+      --gold:#FFD27A; --gold-strong:#FFD27A; --gold-weak:#3A2F12;
+      --hero:#1B64DA; --hero-2:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF; --on-hero-3:#E6EEFF;
+      --c-plan:#FFD166; --c-prod:#7BE0B4; --c-rev:#FF9AA3; --c-rush:#C9D8FF;
+      --brand-bg:#3A2418; --brand-ink:#FFB28C;
     }
   }
 
@@ -208,6 +214,84 @@
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
+
+  /* =====================================================================
+     v3 TOSS UNIFIED DESIGN — 공통 (클린 미니멀 · 토스 블루 #3182F6)
+     ===================================================================== */
+  html{ -webkit-text-size-adjust:100%; }
+  body{ background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; transition:none; }
+  .app{ padding-left:16px; padding-right:16px; }
+  .appbar{ min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand-mark{ background:var(--brand-bg) !important; background-image:none !important; color:var(--brand-ink) !important; box-shadow:none !important; border-radius:12px; }
+  .brand-name{ color:var(--text); }
+  .icon-btn{ background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:14px; color:var(--text); }
+  .card, .more-tools, .hub, .note, .cta-card, .summary-card, .hero{ border-radius:20px; }
+  .card{ padding:20px; margin-top:12px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .more-tools, .hub{ margin-top:14px; padding:20px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .card-head{ margin-bottom:12px; }
+  .card-title{ color:var(--text); letter-spacing:-0.02em; }
+  .pill{ background:var(--accent-weak); color:var(--accent-strong); font-weight:800; border-radius:999px; }
+  .free-badge{ display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); border:0; font-size:.78rem; font-weight:800; line-height:1.3; white-space:nowrap; }
+  .free-badge-onhero{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .btn{ min-height:48px; border-radius:14px; font-size:1.17rem; font-weight:800; box-shadow:none; }
+  .btn-lg{ min-height:52px; }
+  .btn-primary, .gate-btn{ background:var(--btn-bg); background-image:none !important; color:#FFFFFF !important; box-shadow:none !important; border:0; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-outline{ background:var(--accent-weak); color:var(--accent-strong); border:0; }
+  .btn-add{ min-height:48px; }
+  .more-hub{ min-height:50px; border-radius:14px; font-size:1.17rem; font-weight:800; background:var(--btn-bg); background-image:none; color:#FFFFFF; box-shadow:none; }
+  .more-link{ min-height:44px; border-radius:12px; background:var(--card-2); border:1px solid var(--line); color:var(--accent-strong); font-weight:800; }
+  .more-title{ color:var(--text); }
+  .more-desc{ color:var(--text-2); }
+  .input{ border:1px solid var(--line-strong); border-radius:12px; background:var(--card); }
+  .input:focus{ outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent); }
+  .seg{ background:var(--card-2); border-radius:14px; }
+  .seg-btn{ border-radius:10px; color:var(--text-2); }
+  .seg-btn.active{ background:var(--accent-weak); color:var(--accent-strong); box-shadow:none; font-weight:800; }
+  .seg-btn.active small{ color:var(--accent-strong); }
+  .switch::before{ background:var(--line-strong); }
+  .switch-thumb{ background:#FFFFFF; }
+  .modal-backdrop{ background:rgba(17,19,23,.55); }
+  .sheet{ background:var(--card); border-radius:24px 24px 0 0; box-shadow:var(--sheet-shadow); }
+  .sheet-handle{ background:var(--line-strong); }
+  .sheet-title{ color:var(--text); }
+  .sheet-sub{ color:var(--text-2); }
+  .toast{ background:#191F28; color:#FFFFFF; border-radius:14px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  .disclaimer, .source-note{ color:var(--text-2); }
+  .ad-slot{ border:1px dashed var(--line-strong); border-radius:20px; background:var(--card); }
+  .ad-slot-tag, .ad-badge{ background:var(--accent-weak); color:var(--accent-strong); border-radius:8px; }
+  .ad-slot-body, .ad-stub{ background:var(--card-2); color:var(--text-2); border:0; }
+  .kv dt, .kv-list dt{ color:var(--text-2); }
+  .kv dd{ color:var(--text); }
+  @media (prefers-color-scheme: dark){
+    .card, .more-tools, .hub{ border-color:rgba(255,255,255,.06); }
+    .toast{ background:#F2F4F6; color:#191F28; }
+    .modal-backdrop{ background:rgba(0,0,0,.62); }
+  }
+
+  /* v3 05 — 외주 견적 계산기 */
+  .hero{ background:#1B64DA !important; background-image:none !important; border:0 !important; box-shadow:none !important; border-radius:20px; padding:20px; }
+  .vat-tag{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .range-min{ color:#FFFFFF; }
+  .range-sep{ color:var(--on-hero-2); }
+  .range-max{ color:#FFFFFF; }
+  .range-sub{ color:var(--on-hero-2); }
+  .hero-note{ color:var(--on-hero-3); }
+  .stat{ background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); border-radius:12px; }
+  .stat-label{ color:var(--on-hero-2); }
+  .comp{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.14); border-radius:16px; }
+  .comp-head{ color:#FFFFFF; }
+  .comp-note{ color:var(--on-hero-2); }
+  .comp-legend li{ color:var(--on-hero-2); }
+  .comp-legend li b{ color:#FFFFFF; }
+  .type-chip{ border:1px solid var(--line); border-radius:14px; }
+  .type-chip.active{ background:var(--accent-weak); border-color:var(--accent); }
+  .step-btn{ border:1px solid var(--line-strong); background:var(--card-2); border-radius:14px; }
+  .step-btn:active{ background:var(--accent-weak); border-color:var(--accent); color:var(--accent-strong); transform:none; }
+  .qty-field{ border:1px solid var(--line-strong); border-radius:14px; }
+  .b2b-card{ background:var(--accent-weak); border:0; }
+  .b2b-link{ background:#1B64DA; font-size:1.05rem; }
+  .kv-total dd{ color:var(--accent-strong); }
 </style>
 </head>
 <body>
@@ -391,7 +475,7 @@
   <section class="more-tools" aria-label="다른 무료 도구 보기">
     <h2 class="more-title">다른 무료 도구 보기</h2>
     <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
-    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 6종 전체 보기 →</a>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" data-testid="more-hub">무료 미니앱 8종 전체 보기 →</a>
     <div class="more-links">
       <a class="more-link" href="https://hwangmind-jpg.github.io/proposal-checklist/" data-testid="more-related-1">제안서 체크리스트</a>
       <a class="more-link" href="https://hwangmind-jpg.github.io/grant-match-calc/" data-testid="more-related-2">지원사업 자격 확인기</a>

@@ -4,32 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0B252C">
+<meta name="theme-color" content="#F2F4F6">
 <title>반복업무·챗봇 ROI 계산기</title>
 <style>
   :root{
-    --bg:#EFF5F3; --card:#FFFFFF; --card-2:#F2F8F6; --line:#DBE8E4; --line-strong:#B6CBC6;
-    --text:#0C2429; --text-2:#3B565B; --text-3:#546D72;
-    --emerald:#10B981; --emerald-strong:#087A5B; --emerald-weak:#E3F7EE; --on-emerald:#FFFFFF;
-    --amber:#F59E0B; --amber-strong:#8A5A08; --amber-weak:#FFF3D9; --on-amber:#231600;
-    --hero:#0B252C; --on-hero:#FFFFFF; --on-hero-2:#C3DAD8; --on-hero-3:#9CBAB8;
-    --hero-bg:radial-gradient(120% 90% at 100% 0%, rgba(16,185,129,.30) 0%, rgba(16,185,129,0) 55%), linear-gradient(160deg,#123C46 0%,#0B252C 70%);
-    --gauge-track:#DCEBE7; --bar-track:#E3EFEB;
-    --danger:#B42336;
-    --shadow:0 1px 2px rgba(11,37,44,.05), 0 12px 28px rgba(11,37,44,.07);
-    --sheet-shadow:0 -12px 40px rgba(5,20,24,.35);
+    color-scheme: light dark;
+    --bg:#F2F4F6; --card:#FFFFFF; --card-2:#F2F4F6; --line:#E5E8EB; --line-strong:#D1D6DB;
+    --text:#191F28; --text-2:#4E5968; --text-3:#636E7C;
+    --accent:#3182F6; --accent-strong:#1B64DA; --accent-weak:#E8F3FF; --on-accent:#FFFFFF;
+    --btn-bg:#3182F6;
+    --ok:#03B26C; --ok-ink:#037A4D; --ok-weak:#E8FAF2; --ok-border:#8FE0BF;
+    --warn:#F59E0B; --warn-ink:#8A5A00; --warn-weak:#FFF7E6;
+    --danger:#F04452; --danger-ink:#C5232F; --danger-weak:#FFECEE;
+    --shadow:0 1px 2px rgba(0,0,0,.03); --sheet-shadow:0 -8px 28px rgba(0,0,0,.16);
+    --hero-bg:none;
+    --emerald:#3182F6; --emerald-strong:#1B64DA; --emerald-weak:#E8F3FF; --on-emerald:#FFFFFF;
+    --amber:#F59E0B; --amber-strong:#8A5A00; --amber-weak:#FFF7E6; --on-amber:#231600;
+    --hero:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF; --on-hero-3:#E6EEFF;
+    --gauge-track:#E5E8EB; --bar-track:#E5E8EB;
+    --brand-bg:#EFEDFF; --brand-ink:#5B4BD6;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#08171B; --card:#10262B; --card-2:#16333A; --line:#21424A; --line-strong:#355F68;
-      --text:#EAF4F2; --text-2:#B5CECB; --text-3:#92B0AE;
-      --emerald:#34D399; --emerald-strong:#6EE7B7; --emerald-weak:#103A2E; --on-emerald:#04241A;
-      --amber:#FBBF24; --amber-strong:#FCD34D; --amber-weak:#3A2B0C; --on-amber:#2A1800;
-      --hero:#0B252C; --on-hero:#FFFFFF; --on-hero-2:#C3DAD8; --on-hero-3:#9CBAB8;
-      --hero-bg:radial-gradient(120% 90% at 100% 0%, rgba(16,185,129,.26) 0%, rgba(16,185,129,0) 55%), linear-gradient(160deg,#123C46 0%,#0A1F25 70%);
-      --gauge-track:#23454C; --bar-track:#1F434A;
-      --danger:#FF9AA5;
-      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+      --bg:#101012; --card:#1C1C1E; --card-2:#26262A; --line:#2E2E32; --line-strong:#3E3E45;
+      --text:#F2F4F6; --text-2:#B0B8C1; --text-3:#8B95A1;
+      --accent:#4B93FF; --accent-strong:#7FB2FF; --accent-weak:#1A2A45; --on-accent:#FFFFFF;
+      --btn-bg:#4B93FF;
+      --ok:#2ED187; --ok-ink:#5FE0A8; --ok-weak:#123A2C; --ok-border:#2A6B50;
+      --warn:#F5B73B; --warn-ink:#FFD27A; --warn-weak:#3A2F12;
+      --danger:#FF6B76; --danger-ink:#FF9AA3; --danger-weak:#3B1B20;
+      --shadow:none; --sheet-shadow:0 -8px 28px rgba(0,0,0,.5);
+      --hero-bg:none;
+      --emerald:#4B93FF; --emerald-strong:#7FB2FF; --emerald-weak:#1A2A45; --on-emerald:#FFFFFF;
+      --amber:#F5B73B; --amber-strong:#FFD27A; --amber-weak:#3A2F12; --on-amber:#231600;
+      --hero:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF; --on-hero-3:#E6EEFF;
+      --gauge-track:#2E2E32; --bar-track:#2E2E32;
+      --brand-bg:#26214D; --brand-ink:#B3ABFF;
     }
   }
 
@@ -216,6 +226,87 @@
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
+
+  /* =====================================================================
+     v3 TOSS UNIFIED DESIGN — 공통 (클린 미니멀 · 토스 블루 #3182F6)
+     ===================================================================== */
+  html{ -webkit-text-size-adjust:100%; }
+  body{ background:var(--bg); color:var(--text); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; transition:none; }
+  .app{ padding-left:16px; padding-right:16px; }
+  .appbar{ min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand-mark{ background:var(--brand-bg) !important; background-image:none !important; color:var(--brand-ink) !important; box-shadow:none !important; border-radius:12px; }
+  .brand-name{ color:var(--text); }
+  .icon-btn{ background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:14px; color:var(--text); }
+  .card, .more-tools, .hub, .note, .cta-card, .summary-card, .hero{ border-radius:20px; }
+  .card{ padding:20px; margin-top:12px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .more-tools, .hub{ margin-top:14px; padding:20px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .card-head{ margin-bottom:12px; }
+  .card-title{ color:var(--text); letter-spacing:-0.02em; }
+  .pill{ background:var(--accent-weak); color:var(--accent-strong); font-weight:800; border-radius:999px; }
+  .free-badge{ display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); border:0; font-size:.78rem; font-weight:800; line-height:1.3; white-space:nowrap; }
+  .free-badge-onhero{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .btn{ min-height:48px; border-radius:14px; font-size:1.17rem; font-weight:800; box-shadow:none; }
+  .btn-lg{ min-height:52px; }
+  .btn-primary, .gate-btn{ background:var(--btn-bg); background-image:none !important; color:#FFFFFF !important; box-shadow:none !important; border:0; }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-outline{ background:var(--accent-weak); color:var(--accent-strong); border:0; }
+  .btn-add{ min-height:48px; }
+  .more-hub{ min-height:50px; border-radius:14px; font-size:1.17rem; font-weight:800; background:var(--btn-bg); background-image:none; color:#FFFFFF; box-shadow:none; }
+  .more-link{ min-height:44px; border-radius:12px; background:var(--card-2); border:1px solid var(--line); color:var(--accent-strong); font-weight:800; }
+  .more-title{ color:var(--text); }
+  .more-desc{ color:var(--text-2); }
+  .input{ border:1px solid var(--line-strong); border-radius:12px; background:var(--card); }
+  .input:focus{ outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent); }
+  .seg{ background:var(--card-2); border-radius:14px; }
+  .seg-btn{ border-radius:10px; color:var(--text-2); }
+  .seg-btn.active{ background:var(--accent-weak); color:var(--accent-strong); box-shadow:none; font-weight:800; }
+  .seg-btn.active small{ color:var(--accent-strong); }
+  .switch::before{ background:var(--line-strong); }
+  .switch-thumb{ background:#FFFFFF; }
+  .modal-backdrop{ background:rgba(17,19,23,.55); }
+  .sheet{ background:var(--card); border-radius:24px 24px 0 0; box-shadow:var(--sheet-shadow); }
+  .sheet-handle{ background:var(--line-strong); }
+  .sheet-title{ color:var(--text); }
+  .sheet-sub{ color:var(--text-2); }
+  .toast{ background:#191F28; color:#FFFFFF; border-radius:14px; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  .disclaimer, .source-note{ color:var(--text-2); }
+  .ad-slot{ border:1px dashed var(--line-strong); border-radius:20px; background:var(--card); }
+  .ad-slot-tag, .ad-badge{ background:var(--accent-weak); color:var(--accent-strong); border-radius:8px; }
+  .ad-slot-body, .ad-stub{ background:var(--card-2); color:var(--text-2); border:0; }
+  .kv dt, .kv-list dt{ color:var(--text-2); }
+  .kv dd{ color:var(--text); }
+  @media (prefers-color-scheme: dark){
+    .card, .more-tools, .hub{ border-color:rgba(255,255,255,.06); }
+    .toast{ background:#F2F4F6; color:#191F28; }
+    .modal-backdrop{ background:rgba(0,0,0,.62); }
+  }
+
+  /* v3 08 — 반복업무·챗봇 ROI 계산기 */
+  .hero{ background:#1B64DA !important; background-image:none !important; border:0 !important; box-shadow:none !important; border-radius:20px; padding:20px 18px 18px; }
+  .free-badge{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .hero-assume{ background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); }
+  .hero-value{ color:#FFFFFF; }
+  .hero-unit{ color:#FFFFFF; }
+  .hero-sub{ color:var(--on-hero-2); }
+  .stat{ background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); border-radius:12px; }
+  .stat-label{ color:var(--on-hero-2); }
+  .hero-note{ color:var(--on-hero-2); }
+  .preset{ border:1px solid var(--line); border-radius:14px; }
+  .preset-note{ color:var(--text-2); }
+  .num-wrap{ border:1px solid var(--line-strong); border-radius:12px; }
+  .quick{ border:1px solid var(--line); border-radius:12px; }
+  .visual-panel, .bar-block{ background:var(--card-2); border:1px solid var(--line); border-radius:16px; }
+  .level-badge{ background:var(--accent-weak); color:var(--accent-strong); }
+  .gauge-arc{ stroke:var(--accent); }
+  .bar-base{ fill:var(--warn); }
+  .bar-annual{ fill:var(--accent); }
+  .estimate-notice{ background:var(--warn-weak); color:var(--warn-ink); border-radius:12px; }
+  .kv-final dd{ color:var(--accent-strong); }
+  .cta-item{ border:1px solid var(--line); border-radius:16px; background:var(--card-2); }
+  .cta-item.is-rec{ border-color:var(--accent); background:var(--accent-weak); box-shadow:none; }
+  .cta-item.is-rec .cta-sub{ color:var(--accent-strong); }
+  .cta-tag{ background:var(--card); color:var(--text-2); border:1px solid var(--line); }
+  .cta-item.is-rec .cta-tag{ background:var(--warn); color:#231600; border:0; }
 </style>
 </head>
 <body>
