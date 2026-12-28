@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B252C">
+<title>반복업무·챗봇 ROI 계산기</title>
+<style>
+  :root{
+    --bg:#EFF5F3; --card:#FFFFFF; --card-2:#F2F8F6; --line:#DBE8E4; --line-strong:#B6CBC6;
+    --text:#0C2429; --text-2:#3B565B; --text-3:#546D72;
+    --emerald:#10B981; --emerald-strong:#087A5B; --emerald-weak:#E3F7EE; --on-emerald:#FFFFFF;
+    --amber:#F59E0B; --amber-strong:#8A5A08; --amber-weak:#FFF3D9; --on-amber:#231600;
+    --hero:#0B252C; --on-hero:#FFFFFF; --on-hero-2:#C3DAD8; --on-hero-3:#9CBAB8;
+    --hero-bg:radial-gradient(120% 90% at 100% 0%, rgba(16,185,129,.30) 0%, rgba(16,185,129,0) 55%), linear-gradient(160deg,#123C46 0%,#0B252C 70%);
+    --gauge-track:#DCEBE7; --bar-track:#E3EFEB;
+    --danger:#B42336;
+    --shadow:0 1px 2px rgba(11,37,44,.05), 0 12px 28px rgba(11,37,44,.07);
+    --sheet-shadow:0 -12px 40px rgba(5,20,24,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#08171B; --card:#10262B; --card-2:#16333A; --line:#21424A; --line-strong:#355F68;
+      --text:#EAF4F2; --text-2:#B5CECB; --text-3:#92B0AE;
+      --emerald:#34D399; --emerald-strong:#6EE7B7; --emerald-weak:#103A2E; --on-emerald:#04241A;
+      --amber:#FBBF24; --amber-strong:#FCD34D; --amber-weak:#3A2B0C; --on-amber:#2A1800;
+      --hero:#0B252C; --on-hero:#FFFFFF; --on-hero-2:#C3DAD8; --on-hero-3:#9CBAB8;
+      --hero-bg:radial-gradient(120% 90% at 100% 0%, rgba(16,185,129,.26) 0%, rgba(16,185,129,0) 55%), linear-gradient(160deg,#123C46 0%,#0A1F25 70%);
+      --gauge-track:#23454C; --bar-track:#1F434A;
+      --danger:#FF9AA5;
+      --shadow:none; --sheet-shadow:0 -12px 40px rgba(0,0,0,.55);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere; min-height:100vh;
+  }
+  button, input{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 18px calc(36px + env(safe-area-inset-bottom)); }
+
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#0B7A5C,#10B981); display:flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 6px 14px rgba(8,122,91,.28); }
+  .brand-text{ min-width:0; }
+  .brand-name{ margin:0; font-size:.98rem; font-weight:800; letter-spacing:-0.02em; line-height:1.22; }
+  .brand-sub{ margin:1px 0 0; font-size:.76rem; font-weight:600; color:var(--text-2); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn{ flex:0 0 auto; min-height:44px; min-width:56px; padding:0 13px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.86rem; font-weight:700; box-shadow:var(--shadow); }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .card{ background:var(--card); border-radius:22px; padding:18px 16px 16px; margin-top:12px; box-shadow:var(--shadow); border:1px solid var(--line); }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .card-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .pill{ font-size:.76rem; font-weight:800; color:var(--emerald-strong); background:var(--emerald-weak); padding:5px 10px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .pill-amber{ color:var(--amber-strong); background:var(--amber-weak); }
+
+  /* ---------- HERO (deep teal + emerald glow) ---------- */
+  .hero{
+    margin-top:10px; padding:18px 16px 16px; border-radius:26px; color:var(--on-hero);
+    background-color:var(--hero); background-image:var(--hero-bg);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 16px 34px rgba(6,25,30,.30);
+  }
+  .free-badge{ display:inline-flex; align-items:center; gap:5px; font-size:.76rem; font-weight:800; color:#8CF0C7; background:rgba(16,185,129,.16); border:1px solid rgba(52,211,153,.45); padding:5px 10px; border-radius:999px; white-space:nowrap; }
+  .hero-label{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:12px; font-size:.86rem; font-weight:700; color:var(--on-hero-2); }
+  .hero-assume{ font-size:.72rem; font-weight:800; color:#FCD34D; background:rgba(245,158,11,.16); border:1px solid rgba(245,158,11,.42); padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .hero-value-line{ display:flex; align-items:baseline; gap:6px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .hero-value{ font-size:2.7rem; font-weight:800; letter-spacing:-0.035em; line-height:1.12; color:#ffffff; }
+  .hero-unit{ font-size:1.05rem; font-weight:800; color:#8CF0C7; }
+  .hero-sub{ margin:6px 0 0; font-size:.8rem; color:var(--on-hero-2); line-height:1.45; }
+  .hero-stats{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:13px; }
+  .stat{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); border-radius:14px; padding:9px 4px; text-align:center; min-width:0; }
+  .stat-label{ display:block; font-size:.68rem; font-weight:700; color:var(--on-hero-2); white-space:nowrap; }
+  .stat b{ display:block; margin-top:3px; font-size:.82rem; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums; line-height:1.3; }
+  .hero-note{ margin:10px 0 0; font-size:.78rem; font-weight:700; color:#8CF0C7; line-height:1.45; }
+
+  /* ---------- PRESETS ---------- */
+  .preset-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .preset{ display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:70px; padding:11px 12px; border-radius:16px; border:1.5px solid var(--line); background:var(--card); text-align:left; transition:border-color .15s ease, background .15s ease, transform .1s ease; }
+  .preset:active{ transform:scale(.98); }
+  .preset-name{ font-size:.9rem; font-weight:800; color:var(--text); letter-spacing:-0.02em; line-height:1.3; }
+  .preset-meta{ font-size:.72rem; font-weight:600; color:var(--text-2); line-height:1.35; }
+  .preset.active{ border-color:var(--emerald-strong); background:var(--emerald-weak); }
+  .preset.active .preset-name{ color:var(--emerald-strong); }
+  .preset.active .preset-meta{ color:var(--emerald-strong); }
+  .preset-note{ margin:10px 2px 0; font-size:.79rem; font-weight:700; color:var(--text-2); line-height:1.45; }
+
+  /* ---------- INPUTS ---------- */
+  .field{ padding:14px 0 10px; border-bottom:1px solid var(--line); }
+  .field:first-of-type{ padding-top:0; }
+  .field:last-child{ border-bottom:0; padding-bottom:0; }
+  .field-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .field-label{ font-size:.95rem; font-weight:800; color:var(--text); letter-spacing:-0.02em; }
+  .num-wrap{ flex:0 0 auto; display:flex; align-items:center; gap:4px; min-height:46px; border:1.5px solid var(--line-strong); border-radius:12px; background:var(--card); padding:0 10px; }
+  .num-wrap:focus-within{ border-color:var(--emerald-strong); outline:2px solid var(--emerald-strong); outline-offset:-1px; }
+  .num-input{ width:72px; min-width:0; min-height:44px; border:0; outline:none; background:transparent; text-align:right; font-size:1.14rem; font-weight:800; font-variant-numeric:tabular-nums; padding:0; -moz-appearance:textfield; appearance:textfield; }
+  .num-input::-webkit-outer-spin-button, .num-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .num-wrap.wide .num-input{ width:92px; }
+  .num-unit{ flex:0 0 auto; font-size:.84rem; font-weight:700; color:var(--text-2); white-space:nowrap; }
+  .range{ -webkit-appearance:none; appearance:none; display:block; width:100%; height:44px; margin:4px 0 0; padding:0; background:transparent; cursor:pointer; }
+  .range::-webkit-slider-runnable-track{ height:8px; border-radius:999px; background:linear-gradient(to right, var(--emerald-strong) var(--fill,0%), var(--line) var(--fill,0%)); }
+  .range::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; margin-top:-9px; border-radius:50%; background:#ffffff; border:3px solid var(--emerald-strong); box-shadow:0 2px 6px rgba(11,37,44,.25); }
+  .range::-moz-range-track{ height:8px; border-radius:999px; background:var(--line); }
+  .range::-moz-range-progress{ height:8px; border-radius:999px; background:var(--emerald-strong); }
+  .range::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#ffffff; border:3px solid var(--emerald-strong); box-shadow:0 2px 6px rgba(11,37,44,.25); }
+  .range:focus-visible{ outline:2px solid var(--emerald-strong); outline-offset:2px; border-radius:8px; }
+  .range-ends{ display:flex; justify-content:space-between; margin-top:-6px; font-size:.73rem; font-weight:600; color:var(--text-3); font-variant-numeric:tabular-nums; }
+  .quick-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-top:10px; }
+  .quick{ min-height:44px; padding:0 4px; border-radius:12px; border:1.5px solid var(--line); background:var(--card-2); color:var(--text-2); font-size:.82rem; font-weight:800; white-space:nowrap; }
+  .quick:active{ transform:scale(.97); }
+  .quick.active{ border-color:var(--emerald-strong); background:var(--emerald-weak); color:var(--emerald-strong); }
+
+  /* ---------- RESULT ---------- */
+  .visual-panel{ background:var(--card-2); border:1px solid var(--line); border-radius:18px; padding:12px 12px 14px; text-align:center; }
+  .gauge{ display:block; width:min(260px, 100%); height:auto; margin:0 auto; }
+  .gauge-track{ stroke:var(--gauge-track); }
+  .gauge-arc{ stroke:var(--emerald); transition:stroke-dashoffset .25s ease; }
+  .gauge-arc[data-pct="0"]{ opacity:0; }
+  .gauge-center{ font-size:23px; font-weight:800; fill:var(--text); }
+  .gauge-caption{ font-size:10.5px; font-weight:700; fill:var(--text-2); }
+  .level-badge{ display:inline-block; margin-top:8px; padding:5px 12px; border-radius:999px; background:var(--emerald-weak); color:var(--emerald-strong); font-size:.82rem; font-weight:800; }
+  .bar-block{ margin-top:14px; padding:14px 12px 10px; border-radius:18px; background:var(--card-2); border:1px solid var(--line); }
+  .bar-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 2px; }
+  .bar-title{ font-size:.84rem; font-weight:800; color:var(--text); }
+  .bar-note{ font-size:.72rem; font-weight:700; color:var(--text-2); white-space:nowrap; }
+  .bars{ display:block; width:100%; height:auto; margin-top:8px; }
+  .bar-label{ font-size:11.5px; font-weight:700; fill:var(--text-2); }
+  .bar-value{ font-size:12px; font-weight:800; fill:var(--text); }
+  .bar-track{ fill:var(--bar-track); }
+  .bar-base{ fill:var(--amber); transition:width .25s ease; }
+  .bar-annual{ fill:var(--emerald); transition:width .25s ease; }
+
+  .kv-list{ margin:12px 0 0; padding:0; }
+  .kv{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .kv dt{ font-size:.86rem; font-weight:600; color:var(--text-2); line-height:1.4; }
+  .kv dt small{ display:block; margin-top:2px; font-size:.72rem; font-weight:600; color:var(--text-3); font-variant-numeric:tabular-nums; line-height:1.4; }
+  .kv dd{ margin:0; flex:0 0 auto; font-size:.98rem; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+  .kv-final{ border-bottom-color:var(--line-strong); }
+  .kv-final dt{ color:var(--text); font-weight:800; }
+  .kv-final dd{ font-size:1.1rem; color:var(--emerald-strong); }
+
+  .estimate-notice{ margin:12px 0 0; padding:10px 12px; border-radius:12px; background:var(--amber-weak); color:var(--amber-strong); font-size:.81rem; font-weight:800; line-height:1.45; }
+  .estimate-notice::before{ content:"※ "; }
+
+  .btn{ min-height:48px; border-radius:14px; border:0; font-weight:800; font-size:.95rem; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; gap:7px; transition:transform .12s ease; }
+  .btn:active{ transform:scale(.98); }
+  .btn-outline{ background:var(--card-2); color:var(--emerald-strong); border:1.5px solid var(--line-strong); }
+  .btn-primary{ background:var(--emerald-strong); color:var(--on-emerald); }
+  .btn-block{ display:flex; width:100%; margin-top:14px; }
+  .btn-lg{ min-height:54px; font-size:1rem; }
+
+  /* ---------- CTA ---------- */
+  .cta-reason{ margin:0 0 12px; font-size:.88rem; color:var(--text-2); line-height:1.55; }
+  .cta-list{ display:flex; flex-direction:column; gap:10px; }
+  .cta-item{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-height:78px; padding:14px 50px 14px 15px; border-radius:18px; border:1.5px solid var(--line); background:var(--card-2); color:var(--text); text-decoration:none; transition:transform .12s ease, border-color .15s ease, background .15s ease; }
+  .cta-item:active{ transform:scale(.99); }
+  .cta-item.is-rec{ border-color:var(--emerald-strong); background:var(--emerald-weak); box-shadow:0 10px 22px rgba(8,122,91,.16); }
+  .cta-tag{ align-self:flex-start; padding:3px 8px; border-radius:999px; background:var(--card); color:var(--text-2); border:1px solid var(--line); font-size:.71rem; font-weight:800; white-space:nowrap; }
+  .cta-item.is-rec .cta-tag{ background:var(--amber); color:var(--on-amber); border-color:transparent; }
+  .cta-title{ font-size:1rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); line-height:1.35; }
+  .cta-item.is-rec .cta-title{ color:var(--text); }
+  .cta-sub{ font-size:.8rem; font-weight:700; color:var(--text-2); line-height:1.4; }
+  .cta-item.is-rec .cta-sub{ color:var(--emerald-strong); }
+  .cta-arrow{ position:absolute; right:14px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card); color:var(--text-2); }
+  .cta-item.is-rec .cta-arrow{ background:var(--emerald-strong); color:var(--on-emerald); }
+  .cta-note{ margin:12px 2px 0; font-size:.77rem; color:var(--text-2); line-height:1.5; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.8rem; color:var(--text-2); line-height:1.55; }
+
+  /* ---------- MORE TOOLS ---------- */
+  .more-tools{ margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
+  .more-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; }
+  .more-desc{ margin:6px 0 0; font-size:.84rem; color:var(--text-2); line-height:1.5; }
+  .more-hub{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px; margin-top:12px; padding:0 14px; border-radius:14px; background:var(--emerald-strong); color:var(--on-emerald); font-size:.94rem; font-weight:800; text-decoration:none; text-align:center; }
+  .more-hub:active{ transform:scale(.985); }
+  .more-links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .more-link{ flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card-2); color:var(--emerald-strong); font-size:.84rem; font-weight:800; text-decoration:none; text-align:center; line-height:1.35; }
+  .more-link:active{ transform:scale(.985); }
+
+  /* ---------- SHEET / TOAST ---------- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(5,20,24,.58); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:26px 26px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.14rem; font-weight:800; letter-spacing:-0.02em; }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#0B252C; color:#ffffff; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  @media (prefers-color-scheme: dark){ .toast{ background:#EAF4F2; color:#0B252C; } }
+
+  @media (max-width: 359px){
+    .app{ padding-left:14px; padding-right:14px; }
+    .hero{ padding:14px 13px 14px; }
+    .hero-value{ font-size:2.3rem; }
+    .stat b{ font-size:.76rem; }
+    .stat-label{ font-size:.64rem; }
+    .card{ padding:16px 13px 14px; }
+    .preset-name{ font-size:.84rem; }
+    .preset-meta{ font-size:.68rem; }
+    .quick{ font-size:.76rem; }
+    .brand-sub{ font-size:.7rem; }
+    .brand-name{ font-size:.9rem; }
+    .kv dd{ font-size:.92rem; }
+    .kv-final dd{ font-size:1rem; }
+    .num-input{ width:62px; }
+    .num-wrap.wide .num-input{ width:80px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M8 8.5h8"></path><path d="M8 12h2.2l1.4 4 2.2-7 1.2 3H16"></path></svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-name">반복업무·챗봇 ROI 계산기</h1>
+        <p class="brand-sub">반복 업무·챗봇, 얼마면 되돌려 받을까</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnResetData" data-testid="btn-reset-data" type="button" aria-label="입력 내용 전체 초기화">초기화</button>
+  </header>
+
+  <section class="hero" id="heroCard" aria-live="polite" aria-label="월간 절약 효과 요약">
+    <span class="free-badge" data-testid="free-badge">무료 · 설치 없음</span>
+    <div class="hero-label">월간 절약 가능 시간 <span class="hero-assume">절감률 50% 가정</span></div>
+    <div class="hero-value-line">
+      <span class="hero-value" id="heroSavedHours" data-testid="hero-saved-hours">32.6</span>
+      <span class="hero-unit">시간</span>
+    </div>
+    <p class="hero-sub" id="heroSub" data-testid="hero-sub">하루 90분 × 주 5일 × 2명 · 월 반복 65.2시간의 50% 절감 가정</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-label">월간 환산 비용</span><b id="heroSavedCost" data-testid="hero-saved-cost">488,813원</b></div>
+      <div class="stat"><span class="stat-label">예상 회수 기간</span><b id="heroPayback" data-testid="hero-payback">약 18일</b></div>
+      <div class="stat"><span class="stat-label">연간 예상 효과</span><b id="heroAnnual" data-testid="hero-annual">5,865,750원</b></div>
+    </div>
+    <p class="hero-note" id="heroNote" data-testid="hero-note">1개월 이내 회수 · 도입 기준가 290,000원 기준</p>
+  </section>
+
+  <section class="card preset-card" aria-label="업무 유형 프리셋">
+    <div class="card-head">
+      <h2 class="card-title">업무 유형 프리셋</h2>
+      <span class="pill">4가지</span>
+    </div>
+    <div class="preset-grid" id="presetGrid" role="group" aria-label="업무 유형 선택">
+      <button class="preset active" type="button" data-preset="cs" data-testid="preset-cs" aria-pressed="true"><span class="preset-name">쇼핑몰 CS·문의 응대</span><span class="preset-meta">FAQ·주문·배송 문의 반복</span></button>
+      <button class="preset" type="button" data-preset="report" data-testid="preset-report" aria-pressed="false"><span class="preset-name">엑셀·리포트 정리</span><span class="preset-meta">취합·정리·보고서 반복</span></button>
+      <button class="preset" type="button" data-preset="booking" data-testid="preset-booking" aria-pressed="false"><span class="preset-name">예약·일정·알림</span><span class="preset-meta">예약 접수·등록·알림 반복</span></button>
+      <button class="preset" type="button" data-preset="lead" data-testid="preset-lead" aria-pressed="false"><span class="preset-name">영업 리드·견적 분류</span><span class="preset-meta">문의 분류·견적 초안 반복</span></button>
+    </div>
+    <p class="preset-note" id="presetNote" data-testid="preset-note">쇼핑몰 CS·문의 응대 · 1순위 추천: 고객응대 FAQ AI 챗봇 구축</p>
+  </section>
+
+  <section class="card input-card" aria-label="반복 업무 조건 입력">
+    <div class="card-head">
+      <h2 class="card-title">우리 업무 조건</h2>
+      <span class="pill">실시간 계산</span>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="minutesNum">하루 반복 시간</label>
+        <div class="num-wrap"><input class="num-input" id="minutesNum" data-testid="input-minutes" type="number" inputmode="numeric" min="0" max="480" step="1" value="90" aria-label="하루 반복 시간 분"><span class="num-unit">분</span></div>
+      </div>
+      <input class="range" id="minutesSlider" data-testid="slider-minutes" type="range" min="0" max="480" step="1" value="90" aria-label="하루 반복 시간 슬라이더">
+      <div class="range-ends"><span>0분</span><span>8시간 · 480분</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="daysNum">주당 근무일</label>
+        <div class="num-wrap"><input class="num-input" id="daysNum" data-testid="input-days" type="number" inputmode="numeric" min="1" max="7" step="1" value="5" aria-label="주당 근무일"><span class="num-unit">일</span></div>
+      </div>
+      <input class="range" id="daysSlider" data-testid="slider-days" type="range" min="1" max="7" step="1" value="5" aria-label="주당 근무일 슬라이더">
+      <div class="range-ends"><span>1일</span><span>7일</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="peopleNum">담당 인원</label>
+        <div class="num-wrap"><input class="num-input" id="peopleNum" data-testid="input-people" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" aria-label="담당 인원"><span class="num-unit">명</span></div>
+      </div>
+      <input class="range" id="peopleSlider" data-testid="slider-people" type="range" min="1" max="20" step="1" value="2" aria-label="담당 인원 슬라이더">
+      <div class="range-ends"><span>1명</span><span>20명</span></div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="wageNum">시간당 인건비</label>
+        <div class="num-wrap wide"><input class="num-input" id="wageNum" data-testid="input-wage" type="number" inputmode="numeric" min="10000" max="100000" step="1000" value="15000" aria-label="시간당 인건비 원"><span class="num-unit">원</span></div>
+      </div>
+      <div class="quick-grid" id="quickGrid" role="group" aria-label="시간당 인건비 빠른 선택">
+        <button class="quick" type="button" data-wage="12000" data-testid="wage-12000" aria-pressed="false">1.2만 원</button>
+        <button class="quick active" type="button" data-wage="15000" data-testid="wage-15000" aria-pressed="true">1.5만 원</button>
+        <button class="quick" type="button" data-wage="20000" data-testid="wage-20000" aria-pressed="false">2만 원</button>
+        <button class="quick" type="button" data-wage="30000" data-testid="wage-30000" aria-pressed="false">3만 원</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card result-card" aria-label="예상 효과 계산 결과">
+    <div class="card-head">
+      <h2 class="card-title">예상 효과</h2>
+      <span class="pill">절감률 50% 가정</span>
+    </div>
+
+    <div class="visual-panel">
+      <svg class="gauge" id="gaugeWrap" data-testid="payback-gauge" viewBox="0 0 200 122" role="img" aria-label="예상 회수 기간 약 18일 (약 0.6개월) · 회수 속도 95%">
+        <path class="gauge-track" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14" stroke-linecap="round" pathLength="100"></path>
+        <path class="gauge-arc" id="gaugeArc" data-testid="gauge-arc" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="5" data-pct="95"></path>
+        <text class="gauge-center" id="gaugeCenter" data-testid="gauge-center" x="100" y="80" text-anchor="middle">약 18일</text>
+        <text class="gauge-caption" x="100" y="102" text-anchor="middle">도입 기준가 290,000원 기준</text>
+      </svg>
+      <span class="level-badge" id="paybackLevel" data-testid="payback-level">1개월 이내 회수</span>
+    </div>
+
+    <div class="bar-block">
+      <div class="bar-head">
+        <span class="bar-title">도입 기준가 vs 연간 예상 효과</span>
+        <span class="bar-note">같은 눈금 비교</span>
+      </div>
+      <svg class="bars" id="barChart" data-testid="bar-chart" viewBox="0 0 320 92" role="img" aria-label="도입 기준가 290,000원 대비 연간 예상 효과 5,865,750원">
+        <text class="bar-label" x="0" y="12">도입 기준가 · 1회</text>
+        <text class="bar-value" x="320" y="12" text-anchor="end">290,000원</text>
+        <rect class="bar-track" x="0" y="18" width="320" height="12" rx="6"></rect>
+        <rect class="bar-base" id="barBase" data-testid="bar-base" x="0" y="18" width="15.82" height="12" rx="6" data-pct="4.9"></rect>
+        <text class="bar-label" x="0" y="54">연간 예상 효과</text>
+        <text class="bar-value" id="barAnnualValue" data-testid="bar-annual-value" x="320" y="54" text-anchor="end">5,865,750원</text>
+        <rect class="bar-track" x="0" y="60" width="320" height="12" rx="6"></rect>
+        <rect class="bar-annual" id="barAnnual" data-testid="bar-annual" x="0" y="60" width="320" height="12" rx="6" data-pct="100"></rect>
+      </svg>
+    </div>
+
+    <dl class="kv-list">
+      <div class="kv">
+        <dt>월 반복 시간 <small id="totalFormula" data-testid="total-formula">하루 90분 × 주 5일 × 4.345주 × 2명</small></dt>
+        <dd id="rowTotalHours" data-testid="row-total-hours">65.2시간</dd>
+      </div>
+      <div class="kv">
+        <dt>절감률 가정 <small>보수적으로 50%만 절감한다고 가정</small></dt>
+        <dd id="rowSaveRate" data-testid="row-save-rate">50%</dd>
+      </div>
+      <div class="kv">
+        <dt>월간 절약 가능 시간</dt>
+        <dd id="rowSavedHours" data-testid="row-saved-hours">32.6시간</dd>
+      </div>
+      <div class="kv">
+        <dt>월간 환산 비용 <small id="costFormula" data-testid="cost-formula">32.6시간 × 시간당 15,000원</small></dt>
+        <dd id="rowSavedCost" data-testid="row-saved-cost">488,813원</dd>
+      </div>
+      <div class="kv">
+        <dt>예상 회수 기간 <small>도입 기준가 290,000원 · 월 30.44일 기준</small></dt>
+        <dd id="rowPayback" data-testid="row-payback">약 18일 (약 0.6개월)</dd>
+      </div>
+      <div class="kv kv-final">
+        <dt>연간 예상 효과 <small>월간 환산 비용 × 12개월</small></dt>
+        <dd id="rowAnnual" data-testid="row-annual">5,865,750원</dd>
+      </div>
+    </dl>
+
+    <p class="estimate-notice" data-testid="estimate-notice">단순 추정치 · 실제 절감률은 업무 환경에 따라 다릅니다</p>
+
+    <button class="btn btn-outline btn-block" id="btnCopySummary" data-testid="btn-copy-summary" type="button">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12" rx="2.4"></rect><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"></path></svg>
+      진단 요약 복사
+    </button>
+  </section>
+
+  <section class="card cta-card" aria-label="맞춤 추천 서비스">
+    <div class="card-head">
+      <h2 class="card-title">이 업무에 맞는 추천 서비스</h2>
+      <span class="pill pill-amber">업무 유형 맞춤</span>
+    </div>
+    <p class="cta-reason" id="ctaReason" data-testid="cta-reason">고객이 자주 묻는 질문에 바로 답하는 고객응대 FAQ AI 챗봇 구축이 1순위예요.</p>
+    <div class="cta-list" id="ctaList">
+      <a class="cta-item" id="ctaAutomation" data-testid="cta-automation" data-service="automation" href="https://kmong.com/gig/984005" target="_blank" rel="noopener noreferrer">
+        <span class="cta-tag" id="ctaTagAutomation" data-testid="cta-tag-automation">다른 상품</span>
+        <span class="cta-title" data-testid="cta-title-automation">업무 자동화 구축 상담하기</span>
+        <span class="cta-sub" data-testid="cta-sub-automation">반복 업무 1개 + 승인 단계 · 290,000원~</span>
+        <span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg></span>
+      </a>
+      <a class="cta-item is-rec" id="ctaChatbot" data-testid="cta-chatbot" data-service="chatbot" href="https://kmong.com/gig/989289" target="_blank" rel="noopener noreferrer">
+        <span class="cta-tag" id="ctaTagChatbot" data-testid="cta-tag-chatbot">1순위 추천</span>
+        <span class="cta-title" data-testid="cta-title-chatbot">FAQ AI 챗봇 구축 상담하기</span>
+        <span class="cta-sub" data-testid="cta-sub-chatbot">카카오톡/홈페이지 응대 챗봇 · 290,000원~</span>
+        <span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg></span>
+      </a>
+    </div>
+    <p class="cta-note">도입 기준가 290,000원(1순위 추천 상품의 시작가)으로 회수 기간을 계산했어요. 견적은 업무 범위에 따라 달라질 수 있어요.</p>
+    <button class="btn btn-outline btn-block" id="btnCopySummaryCta" data-testid="btn-copy-summary-cta" type="button">진단 요약 복사</button>
+  </section>
+
+  <p class="disclaimer">이 계산기는 반복 업무 자동화·챗봇 도입 검토를 돕는 무료 참고 도구예요. 단순 추정치 · 실제 절감률은 업무 환경에 따라 다릅니다. 입력한 값은 이 기기에만 저장돼요.</p>
+
+  <section class="more-tools" aria-label="다른 무료 도구 보기">
+    <h2 class="more-title">다른 무료 도구 보기</h2>
+    <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" target="_blank" rel="noopener noreferrer" data-testid="more-hub">무료 미니앱 전체 보기 →</a>
+    <div class="more-links">
+      <a class="more-link" href="https://hwangmind-jpg.github.io/proposal-checklist/" target="_blank" rel="noopener noreferrer" data-testid="more-related-1">제안서 체크리스트</a>
+      <a class="more-link" href="https://hwangmind-jpg.github.io/project-estimate-calc/" target="_blank" rel="noopener noreferrer" data-testid="more-related-2">외주 견적 계산기</a>
+    </div>
+  </section>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">입력한 내용을 모두 지울까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">업무 유형과 입력한 조건이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-outline btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.automationroi.v1';
+  var SAVE_RATE = 0.5;
+  var WEEKS_PER_MONTH = 4.345;
+  var DAYS_PER_MONTH = 30.44;
+  var BASE_PRICE = 290000;
+  var SHEET_BACKDROP_GUARD_MS = 450;
+
+  var PRESETS = [
+    { id: 'cs', name: '쇼핑몰 CS·문의 응대', meta: 'FAQ·주문·배송 문의 반복', minutes: 90, days: 5, people: 2, wage: 15000, rec: 'chatbot',
+      reason: '고객이 자주 묻는 질문에 바로 답하는 고객응대 FAQ AI 챗봇 구축이 1순위예요.' },
+    { id: 'report', name: '엑셀·리포트 정리', meta: '취합·정리·보고서 반복', minutes: 60, days: 5, people: 1, wage: 15000, rec: 'automation',
+      reason: '매일 반복되는 취합·정리·보고서 작업은 업무 자동화 구축이 1순위예요.' },
+    { id: 'booking', name: '예약·일정·알림', meta: '예약 접수·등록·알림 반복', minutes: 45, days: 5, people: 1, wage: 15000, rec: 'automation',
+      reason: '예약 접수·일정 등록·알림 발송을 잇는 업무 자동화 구축이 1순위예요.' },
+    { id: 'lead', name: '영업 리드·견적 분류', meta: '문의 분류·견적 초안 반복', minutes: 60, days: 5, people: 1, wage: 15000, rec: 'automation',
+      reason: '문의·리드를 모아 분류하고 견적 초안까지 잇는 업무 자동화 구축이 1순위예요.' }
+  ];
+
+  var SERVICES = {
+    automation: { name: '업무 자동화 구축', btn: '업무 자동화 구축 상담하기', sub: '반복 업무 1개 + 승인 단계 · 290,000원~', url: 'https://kmong.com/gig/984005' },
+    chatbot: { name: '고객응대 FAQ AI 챗봇 구축', btn: 'FAQ AI 챗봇 구축 상담하기', sub: '카카오톡/홈페이지 응대 챗봇 · 290,000원~', url: 'https://kmong.com/gig/989289' }
+  };
+
+  var FIELD_CFG = {
+    minutes: { min: 0, max: 480, slider: 'minutesSlider', num: 'minutesNum' },
+    days: { min: 1, max: 7, slider: 'daysSlider', num: 'daysNum' },
+    people: { min: 1, max: 20, slider: 'peopleSlider', num: 'peopleNum' },
+    wage: { min: 10000, max: 100000, slider: null, num: 'wageNum' }
+  };
+  var FIELD_KEYS = ['minutes', 'days', 'people', 'wage'];
+
+  function presetExists(id) {
+    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) return true; }
+    return false;
+  }
+  function presetById(id) {
+    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) return PRESETS[i]; }
+    return PRESETS[0];
+  }
+  function clampInt(v, min, max) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = min;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+  function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+  function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function defaultState() { return { preset: 'cs', minutes: 90, days: 5, people: 2, wage: 15000 }; }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return base;
+      if (typeof p.preset === 'string' && presetExists(p.preset)) base.preset = p.preset;
+      for (var i = 0; i < FIELD_KEYS.length; i++) {
+        var k = FIELD_KEYS[i];
+        if (typeof p[k] === 'number' && isFinite(p[k])) {
+          base[k] = clampInt(p[k], FIELD_CFG[k].min, FIELD_CFG[k].max);
+        }
+      }
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        preset: state.preset, minutes: state.minutes, days: state.days, people: state.people, wage: state.wage
+      }));
+    } catch (e) { /* 저장 불가 환경에서도 동작 */ }
+  }
+
+  function compute(s) {
+    var totalHours = s.minutes * s.days * WEEKS_PER_MONTH * s.people / 60;
+    var savedHours = totalHours * SAVE_RATE;
+    var savedCost = savedHours * s.wage;
+    var annual = savedCost * 12;
+    var hasSaving = savedCost > 0;
+    var paybackDays = hasSaving ? BASE_PRICE * DAYS_PER_MONTH / savedCost : null;
+    var paybackMonths = hasSaving ? BASE_PRICE / savedCost : null;
+
+    var gaugePct = 0;
+    if (hasSaving) {
+      gaugePct = Math.max(0, Math.min(100, Math.round((1 - Math.min(paybackMonths, 12) / 12) * 100)));
+    }
+    var level = !hasSaving ? '입력 대기'
+      : (paybackMonths <= 1 ? '1개월 이내 회수'
+        : (paybackMonths <= 3 ? '3개월 이내 회수'
+          : (paybackMonths <= 12 ? '1년 이내 회수' : '1년 초과')));
+
+    var totalHoursText = fmt1(totalHours) + '시간';
+    var savedHoursText = fmt1(savedHours) + '시간';
+    var savedCostText = fmtNum(savedCost) + '원';
+    var annualText = fmtNum(annual) + '원';
+
+    var paybackDaysText = !hasSaving ? '—'
+      : (paybackDays < 1 ? '1일 미만' : '약 ' + fmtNum(Math.round(paybackDays)) + '일');
+    var paybackMonthsText = !hasSaving ? '—'
+      : (paybackMonths < 0.1 ? '0.1개월 미만' : '약 ' + fmt1(paybackMonths) + '개월');
+    var paybackFull = !hasSaving ? '—' : (paybackDaysText + ' (' + paybackMonthsText + ')');
+    var gaugeCenter = !hasSaving ? '—' : (paybackMonths <= 12 ? paybackDaysText : '1년 초과');
+
+    var gaugeAria = !hasSaving ? '예상 회수 기간 계산 대기'
+      : ('예상 회수 기간 ' + paybackFull + ' · 회수 속도 ' + gaugePct + '%');
+
+    var scaleMax = Math.max(BASE_PRICE, annual);
+    var baseRatio = scaleMax > 0 ? BASE_PRICE / scaleMax : 0;
+    var annualRatio = scaleMax > 0 ? annual / scaleMax : 0;
+    var baseW = round2(baseRatio * 320);
+    var annualW = round2(annualRatio * 320);
+    var basePct = round1(baseRatio * 100);
+    var annualPct = round1(annualRatio * 100);
+
+    return {
+      totalHours: totalHours, savedHours: savedHours, savedCost: savedCost, annual: annual,
+      hasSaving: hasSaving, paybackDays: paybackDays, paybackMonths: paybackMonths,
+      gaugePct: gaugePct, level: level,
+      totalHoursText: totalHoursText, savedHoursText: savedHoursText, savedCostText: savedCostText, annualText: annualText,
+      paybackDaysText: paybackDaysText, paybackMonthsText: paybackMonthsText, paybackFull: paybackFull,
+      gaugeCenter: gaugeCenter, gaugeAria: gaugeAria,
+      baseW: baseW, annualW: annualW, basePct: basePct, annualPct: annualPct
+    };
+  }
+
+  var state = loadState();
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elHeroSavedHours = $('heroSavedHours');
+  var elHeroSavedCost = $('heroSavedCost');
+  var elHeroPayback = $('heroPayback');
+  var elHeroAnnual = $('heroAnnual');
+  var elHeroSub = $('heroSub');
+  var elHeroNote = $('heroNote');
+  var elPresetGrid = $('presetGrid');
+  var elPresetNote = $('presetNote');
+  var elQuickGrid = $('quickGrid');
+  var elGaugeWrap = $('gaugeWrap');
+  var elGaugeArc = $('gaugeArc');
+  var elGaugeCenter = $('gaugeCenter');
+  var elPaybackLevel = $('paybackLevel');
+  var elBarChart = $('barChart');
+  var elBarBase = $('barBase');
+  var elBarAnnual = $('barAnnual');
+  var elBarAnnualValue = $('barAnnualValue');
+  var elTotalFormula = $('totalFormula');
+  var elCostFormula = $('costFormula');
+  var elRowTotalHours = $('rowTotalHours');
+  var elRowSavedHours = $('rowSavedHours');
+  var elRowSavedCost = $('rowSavedCost');
+  var elRowPayback = $('rowPayback');
+  var elRowAnnual = $('rowAnnual');
+  var elBtnCopySummary = $('btnCopySummary');
+  var elBtnCopySummaryCta = $('btnCopySummaryCta');
+  var elCtaReason = $('ctaReason');
+  var elCtaAutomation = $('ctaAutomation');
+  var elCtaChatbot = $('ctaChatbot');
+  var elCtaTagAutomation = $('ctaTagAutomation');
+  var elCtaTagChatbot = $('ctaTagChatbot');
+  var elConfirmModal = $('confirmModal');
+  var elBtnResetData = $('btnResetData');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elToast = $('toast');
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  function setSliderFill(el) {
+    var min = Number(el.min), max = Number(el.max), val = Number(el.value);
+    var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    el.style.setProperty('--fill', pct.toFixed(1) + '%');
+  }
+
+  function syncWageChips() {
+    var chips = elQuickGrid.querySelectorAll('button[data-wage]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = Number(chips[i].getAttribute('data-wage')) === state.wage;
+      chips[i].classList.toggle('active', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncInputs() {
+    for (var i = 0; i < FIELD_KEYS.length; i++) {
+      var k = FIELD_KEYS[i];
+      var cfg = FIELD_CFG[k];
+      $(cfg.num).value = String(state[k]);
+      if (cfg.slider) {
+        var sl = $(cfg.slider);
+        sl.value = String(state[k]);
+        setSliderFill(sl);
+      }
+    }
+    syncWageChips();
+  }
+
+  function renderOutputs() {
+    var v = compute(state);
+    var preset = presetById(state.preset);
+
+    elHeroSavedHours.textContent = fmt1(v.savedHours);
+    elHeroSavedCost.textContent = v.savedCostText;
+    elHeroPayback.textContent = v.paybackDaysText;
+    elHeroAnnual.textContent = v.annualText;
+    elHeroSub.textContent = '하루 ' + fmtNum(state.minutes) + '분 × 주 ' + state.days + '일 × ' + state.people + '명 · 월 반복 ' + v.totalHoursText + '의 50% 절감 가정';
+    elHeroNote.textContent = v.hasSaving
+      ? (v.level + ' · 도입 기준가 290,000원 기준')
+      : '하루 반복 시간을 입력하면 예상 회수 기간이 계산돼요.';
+
+    elGaugeArc.setAttribute('stroke-dashoffset', String(100 - v.gaugePct));
+    elGaugeArc.setAttribute('data-pct', String(v.gaugePct));
+    elGaugeWrap.setAttribute('aria-label', v.gaugeAria);
+    elGaugeCenter.textContent = v.gaugeCenter;
+    elPaybackLevel.textContent = v.level;
+
+    elBarBase.setAttribute('width', String(v.baseW));
+    elBarBase.setAttribute('data-pct', String(v.basePct));
+    elBarAnnual.setAttribute('width', String(v.annualW));
+    elBarAnnual.setAttribute('data-pct', String(v.annualPct));
+    elBarChart.setAttribute('aria-label', '도입 기준가 290,000원 대비 연간 예상 효과 ' + v.annualText);
+    elBarAnnualValue.textContent = v.annualText;
+
+    elTotalFormula.textContent = '하루 ' + fmtNum(state.minutes) + '분 × 주 ' + state.days + '일 × 4.345주 × ' + state.people + '명';
+    elRowTotalHours.textContent = v.totalHoursText;
+    elRowSavedHours.textContent = v.savedHoursText;
+    elCostFormula.textContent = v.savedHoursText + ' × 시간당 ' + fmtNum(state.wage) + '원';
+    elRowSavedCost.textContent = v.savedCostText;
+    elRowPayback.textContent = v.paybackFull;
+    elRowAnnual.textContent = v.annualText;
+
+    var presetBtns = elPresetGrid.querySelectorAll('button[data-preset]');
+    for (var i = 0; i < presetBtns.length; i++) {
+      var on = presetBtns[i].getAttribute('data-preset') === state.preset;
+      presetBtns[i].classList.toggle('active', on);
+      presetBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    elPresetNote.textContent = preset.name + ' · 1순위 추천: ' + SERVICES[preset.rec].name;
+
+    var rec = preset.rec;
+    var pairs = [
+      { key: 'automation', el: elCtaAutomation, tag: elCtaTagAutomation },
+      { key: 'chatbot', el: elCtaChatbot, tag: elCtaTagChatbot }
+    ];
+    for (var j = 0; j < pairs.length; j++) {
+      var p = pairs[j];
+      var isRec = p.key === rec;
+      var svc = SERVICES[p.key];
+      p.el.classList.toggle('is-rec', isRec);
+      p.el.style.order = isRec ? '0' : '1';
+      p.el.setAttribute('aria-label', svc.btn + ' · ' + svc.sub + (isRec ? ' · 1순위 추천' : ''));
+      p.tag.textContent = isRec ? '1순위 추천' : '다른 상품';
+    }
+    elCtaReason.textContent = preset.reason;
+  }
+
+  // ---------- 프리셋 선택 ----------
+  elPresetGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-preset]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-preset');
+    if (!presetExists(id)) return;
+    if (state.preset === id) return;
+    var p = presetById(id);
+    state.preset = id;
+    state.minutes = p.minutes;
+    state.days = p.days;
+    state.people = p.people;
+    state.wage = p.wage;
+    syncInputs();
+    renderOutputs();
+    save();
+    showToast(p.name + ' 예시 값으로 바꿨어요');
+  });
+
+  // ---------- 슬라이더 ----------
+  ['minutes', 'days', 'people'].forEach(function (k) {
+    var cfg = FIELD_CFG[k];
+    var sl = $(cfg.slider);
+    sl.addEventListener('input', function () {
+      state[k] = clampInt(sl.value, cfg.min, cfg.max);
+      $(cfg.num).value = String(state[k]);
+      setSliderFill(sl);
+      renderOutputs();
+      save();
+    });
+  });
+
+  // ---------- 숫자 입력 ----------
+  FIELD_KEYS.forEach(function (k) {
+    var cfg = FIELD_CFG[k];
+    var el = $(cfg.num);
+    el.addEventListener('input', function () {
+      var raw = el.value;
+      var num = raw === '' ? NaN : Number(raw);
+      state[k] = clampInt(num, cfg.min, cfg.max);
+      if (cfg.slider) {
+        var sl = $(cfg.slider);
+        sl.value = String(state[k]);
+        setSliderFill(sl);
+      }
+      if (k === 'wage') syncWageChips();
+      renderOutputs();
+      save();
+    });
+    el.addEventListener('change', function () {
+      el.value = String(state[k]);
+      if (cfg.slider) {
+        var sl2 = $(cfg.slider);
+        sl2.value = String(state[k]);
+        setSliderFill(sl2);
+      }
+    });
+  });
+
+  // ---------- 시간당 인건비 빠른 선택 ----------
+  elQuickGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-wage]') : null;
+    if (!btn) return;
+    var w = clampInt(btn.getAttribute('data-wage'), FIELD_CFG.wage.min, FIELD_CFG.wage.max);
+    if (state.wage === w) return;
+    state.wage = w;
+    $('wageNum').value = String(w);
+    syncWageChips();
+    renderOutputs();
+    save();
+    showToast('시간당 ' + fmtNum(w) + '원으로 바꿨어요');
+  });
+
+  // ---------- 진단 요약 복사 ----------
+  function buildSummary() {
+    var v = compute(state);
+    var preset = presetById(state.preset);
+    var rec = SERVICES[preset.rec];
+    var lines = [];
+    lines.push('[반복업무·챗봇 ROI 진단 요약]');
+    lines.push('업무 유형: ' + preset.name);
+    lines.push('입력: 하루 ' + fmtNum(state.minutes) + '분 · 주 ' + state.days + '일 · ' + state.people + '명 · 시간당 ' + fmtNum(state.wage) + '원');
+    lines.push('- 월 반복 시간: ' + v.totalHoursText);
+    lines.push('- 절감률 가정: 50%');
+    lines.push('- 월간 절약 가능 시간: ' + v.savedHoursText);
+    lines.push('- 월간 환산 비용: ' + v.savedCostText);
+    lines.push('- 예상 회수 기간: ' + v.paybackFull);
+    lines.push('- 도입 기준가: 290,000원');
+    lines.push('- 연간 예상 효과: ' + v.annualText);
+    lines.push('1순위 추천: ' + rec.name + ' · 290,000원~');
+    lines.push(rec.url);
+    lines.push('※ 단순 추정치 · 실제 절감률은 업무 환경에 따라 다릅니다.');
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    function done(ok) {
+      showToast(ok ? '진단 요약을 복사했어요' : '복사하지 못했어요. 길게 눌러 직접 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(!!fallbackCopy(text)); });
+    } else {
+      done(!!fallbackCopy(text));
+    }
+  }
+
+  elBtnCopySummary.addEventListener('click', function () { copyText(buildSummary()); });
+  elBtnCopySummaryCta.addEventListener('click', function () { copyText(buildSummary()); });
+
+  // ---------- 초기화 확인 시트 ----------
+  elBtnResetData.addEventListener('click', function () {
+    elConfirmModal.hidden = false;
+    sheetOpenedAt = Date.now();
+  });
+  elBtnCancelReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    elConfirmModal.hidden = true;
+  });
+  elConfirmModal.addEventListener('click', function (ev) {
+    if (ev.target === elConfirmModal && backdropAllowed()) elConfirmModal.hidden = true;
+  });
+  elBtnConfirmReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    state = defaultState();
+    elConfirmModal.hidden = true;
+    syncInputs();
+    renderOutputs();
+    save();
+    showToast('입력한 내용을 모두 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elConfirmModal.hidden) elConfirmModal.hidden = true;
+  });
+
+  // ---------- 시작 ----------
+  syncInputs();
+  renderOutputs();
+})();
+</script>
+<script src="https://waffleweb.co/sdk.js" async></script>
+</body>
+</html>
