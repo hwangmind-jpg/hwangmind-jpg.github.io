@@ -336,10 +336,10 @@
     <p class="hero-sub" id="heroSub" data-testid="hero-sub">하루 90분 × 주 5일 × 2명 · 월 반복 65.2시간의 50% 절감 가정</p>
     <div class="hero-stats">
       <div class="stat"><span class="stat-label">월간 환산 비용</span><b id="heroSavedCost" data-testid="hero-saved-cost">488,813원</b></div>
-      <div class="stat"><span class="stat-label">예상 회수 기간</span><b id="heroPayback" data-testid="hero-payback">약 18일</b></div>
+      <div class="stat"><span class="stat-label">예상 회수 기간</span><b id="heroPayback" data-testid="hero-payback">약 3일</b></div>
       <div class="stat"><span class="stat-label">연간 예상 효과</span><b id="heroAnnual" data-testid="hero-annual">5,865,750원</b></div>
     </div>
-    <p class="hero-note" id="heroNote" data-testid="hero-note">1개월 이내 회수 · 도입 기준가 290,000원 기준</p>
+    <p class="hero-note" id="heroNote" data-testid="hero-note">1개월 이내 회수 · 스타터 49,000원 기준</p>
   </section>
 
   <section class="card preset-card" aria-label="업무 유형 프리셋">
@@ -410,11 +410,11 @@
     </div>
 
     <div class="visual-panel">
-      <svg class="gauge" id="gaugeWrap" data-testid="payback-gauge" viewBox="0 0 200 122" role="img" aria-label="예상 회수 기간 약 18일 (약 0.6개월) · 회수 속도 95%">
+      <svg class="gauge" id="gaugeWrap" data-testid="payback-gauge" viewBox="0 0 200 122" role="img" aria-label="예상 회수 기간 약 3일 (약 0.1개월) · 회수 속도 99%">
         <path class="gauge-track" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14" stroke-linecap="round" pathLength="100"></path>
-        <path class="gauge-arc" id="gaugeArc" data-testid="gauge-arc" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="5" data-pct="95"></path>
-        <text class="gauge-center" id="gaugeCenter" data-testid="gauge-center" x="100" y="80" text-anchor="middle">약 18일</text>
-        <text class="gauge-caption" x="100" y="102" text-anchor="middle">도입 기준가 290,000원 기준</text>
+        <path class="gauge-arc" id="gaugeArc" data-testid="gauge-arc" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="1" data-pct="99"></path>
+        <text class="gauge-center" id="gaugeCenter" data-testid="gauge-center" x="100" y="80" text-anchor="middle">약 3일</text>
+        <text class="gauge-caption" x="100" y="102" text-anchor="middle">도입 기준가 49,000원 기준</text>
       </svg>
       <span class="level-badge" id="paybackLevel" data-testid="payback-level">1개월 이내 회수</span>
     </div>
@@ -424,11 +424,11 @@
         <span class="bar-title">도입 기준가 vs 연간 예상 효과</span>
         <span class="bar-note">같은 눈금 비교</span>
       </div>
-      <svg class="bars" id="barChart" data-testid="bar-chart" viewBox="0 0 320 92" role="img" aria-label="도입 기준가 290,000원 대비 연간 예상 효과 5,865,750원">
+      <svg class="bars" id="barChart" data-testid="bar-chart" viewBox="0 0 320 92" role="img" aria-label="도입 기준가 49,000원 대비 연간 예상 효과 5,865,750원">
         <text class="bar-label" x="0" y="12">도입 기준가 · 1회</text>
-        <text class="bar-value" x="320" y="12" text-anchor="end">290,000원</text>
+        <text class="bar-value" x="320" y="12" text-anchor="end">49,000원</text>
         <rect class="bar-track" x="0" y="18" width="320" height="12" rx="6"></rect>
-        <rect class="bar-base" id="barBase" data-testid="bar-base" x="0" y="18" width="15.82" height="12" rx="6" data-pct="4.9"></rect>
+        <rect class="bar-base" id="barBase" data-testid="bar-base" x="0" y="18" width="2.67" height="12" rx="6" data-pct="0.8"></rect>
         <text class="bar-label" x="0" y="54">연간 예상 효과</text>
         <text class="bar-value" id="barAnnualValue" data-testid="bar-annual-value" x="320" y="54" text-anchor="end">5,865,750원</text>
         <rect class="bar-track" x="0" y="60" width="320" height="12" rx="6"></rect>
@@ -454,8 +454,8 @@
         <dd id="rowSavedCost" data-testid="row-saved-cost">488,813원</dd>
       </div>
       <div class="kv">
-        <dt>예상 회수 기간 <small>도입 기준가 290,000원 · 월 30.44일 기준</small></dt>
-        <dd id="rowPayback" data-testid="row-payback">약 18일 (약 0.6개월)</dd>
+        <dt>예상 회수 기간 <small>도입 기준가 49,000원 · 월 30.44일 기준</small></dt>
+        <dd id="rowPayback" data-testid="row-payback">약 3일 (약 0.1개월)</dd>
       </div>
       <div class="kv kv-final">
         <dt>연간 예상 효과 <small>월간 환산 비용 × 12개월</small></dt>
@@ -481,17 +481,17 @@
       <a class="cta-item" id="ctaAutomation" data-testid="cta-automation" data-service="automation" href="https://kmong.com/gig/984005" target="_blank" rel="noopener noreferrer">
         <span class="cta-tag" id="ctaTagAutomation" data-testid="cta-tag-automation">다른 상품</span>
         <span class="cta-title" data-testid="cta-title-automation">업무 자동화 구축 상담하기</span>
-        <span class="cta-sub" data-testid="cta-sub-automation">반복 업무 1개 + 승인 단계 · 290,000원~</span>
+        <span class="cta-sub" data-testid="cta-sub-automation">반복 업무 1개 설계 스타터 49,000원~ (본편 49만·69만)</span>
         <span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg></span>
       </a>
       <a class="cta-item is-rec" id="ctaChatbot" data-testid="cta-chatbot" data-service="chatbot" href="https://kmong.com/gig/989289" target="_blank" rel="noopener noreferrer">
         <span class="cta-tag" id="ctaTagChatbot" data-testid="cta-tag-chatbot">1순위 추천</span>
         <span class="cta-title" data-testid="cta-title-chatbot">FAQ AI 챗봇 구축 상담하기</span>
-        <span class="cta-sub" data-testid="cta-sub-chatbot">카카오톡/홈페이지 응대 챗봇 · 290,000원~</span>
+        <span class="cta-sub" data-testid="cta-sub-chatbot">FAQ 10문 설계 스타터 49,000원~ (본편 49만·69만)</span>
         <span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg></span>
       </a>
     </div>
-    <p class="cta-note">도입 기준가 290,000원(1순위 추천 상품의 시작가)으로 회수 기간을 계산했어요. 견적은 업무 범위에 따라 달라질 수 있어요.</p>
+    <p class="cta-note">도입 기준가 49,000원(1순위 추천 상품의 스타터 시작가)으로 회수 기간을 계산했어요. 견적은 업무 범위에 따라 달라질 수 있어요.</p>
     <button class="btn btn-outline btn-block" id="btnCopySummaryCta" data-testid="btn-copy-summary-cta" type="button">진단 요약 복사</button>
   </section>
 
@@ -530,7 +530,7 @@
   var SAVE_RATE = 0.5;
   var WEEKS_PER_MONTH = 4.345;
   var DAYS_PER_MONTH = 30.44;
-  var BASE_PRICE = 290000;
+  var BASE_PRICE = 49000;
   var SHEET_BACKDROP_GUARD_MS = 450;
 
   var PRESETS = [
@@ -545,8 +545,8 @@
   ];
 
   var SERVICES = {
-    automation: { name: '업무 자동화 구축', btn: '업무 자동화 구축 상담하기', sub: '반복 업무 1개 + 승인 단계 · 290,000원~', url: 'https://kmong.com/gig/984005' },
-    chatbot: { name: '고객응대 FAQ AI 챗봇 구축', btn: 'FAQ AI 챗봇 구축 상담하기', sub: '카카오톡/홈페이지 응대 챗봇 · 290,000원~', url: 'https://kmong.com/gig/989289' }
+    automation: { name: '업무 자동화 구축', btn: '업무 자동화 구축 상담하기', sub: '반복 업무 1개 설계 스타터 49,000원~ (본편 49만·69만)', url: 'https://kmong.com/gig/984005' },
+    chatbot: { name: '고객응대 FAQ AI 챗봇 구축', btn: 'FAQ AI 챗봇 구축 상담하기', sub: 'FAQ 10문 설계 스타터 49,000원~ (본편 49만·69만)', url: 'https://kmong.com/gig/989289' }
   };
 
   var FIELD_CFG = {
@@ -748,7 +748,7 @@
     elHeroAnnual.textContent = v.annualText;
     elHeroSub.textContent = '하루 ' + fmtNum(state.minutes) + '분 × 주 ' + state.days + '일 × ' + state.people + '명 · 월 반복 ' + v.totalHoursText + '의 50% 절감 가정';
     elHeroNote.textContent = v.hasSaving
-      ? (v.level + ' · 도입 기준가 290,000원 기준')
+      ? (v.level + ' · 스타터 49,000원 기준')
       : '하루 반복 시간을 입력하면 예상 회수 기간이 계산돼요.';
 
     elGaugeArc.setAttribute('stroke-dashoffset', String(100 - v.gaugePct));
@@ -761,7 +761,7 @@
     elBarBase.setAttribute('data-pct', String(v.basePct));
     elBarAnnual.setAttribute('width', String(v.annualW));
     elBarAnnual.setAttribute('data-pct', String(v.annualPct));
-    elBarChart.setAttribute('aria-label', '도입 기준가 290,000원 대비 연간 예상 효과 ' + v.annualText);
+    elBarChart.setAttribute('aria-label', '도입 기준가 49,000원 대비 연간 예상 효과 ' + v.annualText);
     elBarAnnualValue.textContent = v.annualText;
 
     elTotalFormula.textContent = '하루 ' + fmtNum(state.minutes) + '분 × 주 ' + state.days + '일 × 4.345주 × ' + state.people + '명';
@@ -884,9 +884,9 @@
     lines.push('- 월간 절약 가능 시간: ' + v.savedHoursText);
     lines.push('- 월간 환산 비용: ' + v.savedCostText);
     lines.push('- 예상 회수 기간: ' + v.paybackFull);
-    lines.push('- 도입 기준가: 290,000원');
+    lines.push('- 도입 기준가: 49,000원 (스타터)');
     lines.push('- 연간 예상 효과: ' + v.annualText);
-    lines.push('1순위 추천: ' + rec.name + ' · 290,000원~');
+    lines.push('1순위 추천: ' + rec.name + ' · ' + rec.sub);
     lines.push(rec.url);
     lines.push('※ 단순 추정치 · 실제 절감률은 업무 환경에 따라 다릅니다.');
     return lines.join('\n');
