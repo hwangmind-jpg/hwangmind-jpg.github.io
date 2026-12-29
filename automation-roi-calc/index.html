@@ -147,6 +147,7 @@
   .bar-track{ fill:var(--bar-track); }
   .bar-base{ fill:var(--amber); transition:width .25s ease; }
   .bar-annual{ fill:var(--emerald); transition:width .25s ease; }
+  .bar-foot{ margin:8px 2px 2px; font-size:.74rem; font-weight:600; color:var(--text-2); line-height:1.5; }
 
   .kv-list{ margin:12px 0 0; padding:0; }
   .kv{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
@@ -424,16 +425,17 @@
         <span class="bar-title">도입 기준가 vs 연간 예상 효과</span>
         <span class="bar-note">같은 눈금 비교</span>
       </div>
-      <svg class="bars" id="barChart" data-testid="bar-chart" viewBox="0 0 320 92" role="img" aria-label="도입 기준가 49,000원 대비 연간 예상 효과 5,865,750원">
+      <svg class="bars" id="barChart" data-testid="bar-chart" viewBox="0 0 320 92" role="img" aria-label="도입 기준가 49,000원 대비 연간 예상 효과 5,865,750원 · 약 120배">
         <text class="bar-label" x="0" y="12">도입 기준가 · 1회</text>
         <text class="bar-value" x="320" y="12" text-anchor="end">49,000원</text>
         <rect class="bar-track" x="0" y="18" width="320" height="12" rx="6"></rect>
-        <rect class="bar-base" id="barBase" data-testid="bar-base" x="0" y="18" width="2.67" height="12" rx="6" data-pct="0.8"></rect>
+        <rect class="bar-base" id="barBase" data-testid="bar-base" x="0" y="18" width="12" height="12" rx="6" data-pct="0.8" data-true-w="2.67" data-minw="1"></rect>
         <text class="bar-label" x="0" y="54">연간 예상 효과</text>
         <text class="bar-value" id="barAnnualValue" data-testid="bar-annual-value" x="320" y="54" text-anchor="end">5,865,750원</text>
         <rect class="bar-track" x="0" y="60" width="320" height="12" rx="6"></rect>
-        <rect class="bar-annual" id="barAnnual" data-testid="bar-annual" x="0" y="60" width="320" height="12" rx="6" data-pct="100"></rect>
+        <rect class="bar-annual" id="barAnnual" data-testid="bar-annual" x="0" y="60" width="320" height="12" rx="6" data-pct="100" data-true-w="320" data-minw="0"></rect>
       </svg>
+      <p class="bar-foot" id="barFoot" data-testid="bar-foot">연간 예상 효과는 도입 기준가의 약 120배 · 도입 기준가 막대는 실제 비율(0.8%)이 작아 최소 폭으로 표시했어요</p>
     </div>
 
     <dl class="kv-list">
@@ -531,6 +533,7 @@
   var WEEKS_PER_MONTH = 4.345;
   var DAYS_PER_MONTH = 30.44;
   var BASE_PRICE = 49000;
+  var MIN_BAR_W = 12;
   var SHEET_BACKDROP_GUARD_MS = 450;
 
   var PRESETS = [
@@ -647,6 +650,28 @@
     var annualW = round2(annualRatio * 320);
     var basePct = round1(baseRatio * 100);
     var annualPct = round1(annualRatio * 100);
+    // 시각적 최소 폭: 실제 비율(data-pct·data-true-w)은 그대로 두고 막대만 최소 폭으로 보여 주며, 아래 안내 문구에 명시한다.
+    var baseVisW = BASE_PRICE > 0 ? Math.max(baseW, MIN_BAR_W) : 0;
+    var annualVisW = hasSaving ? Math.max(annualW, MIN_BAR_W) : 0;
+    var baseClamped = BASE_PRICE > 0 && baseW < MIN_BAR_W;
+    var annualClamped = hasSaving && annualW < MIN_BAR_W;
+    var ratio = BASE_PRICE > 0 ? annual / BASE_PRICE : 0;
+    var ratioText = !hasSaving ? '—' : ('약 ' + (ratio >= 10 ? fmtNum(Math.round(ratio)) : fmt1(ratio)) + '배');
+    var basePctLabel = basePct > 0 ? fmt1(basePct) + '%' : '0.1% 미만';
+    var annualPctLabel = annualPct > 0 ? fmt1(annualPct) + '%' : '0.1% 미만';
+    var barFootText;
+    if (!hasSaving) {
+      barFootText = '하루 반복 시간을 입력하면 연간 예상 효과 막대가 채워져요.';
+    } else {
+      barFootText = '연간 예상 효과는 도입 기준가의 ' + ratioText;
+      if (baseClamped && annualClamped) {
+        barFootText += ' · 두 막대 모두 실제 비율이 작아 최소 폭으로 표시했어요';
+      } else if (baseClamped) {
+        barFootText += ' · 도입 기준가 막대는 실제 비율(' + basePctLabel + ')이 작아 최소 폭으로 표시했어요';
+      } else if (annualClamped) {
+        barFootText += ' · 연간 예상 효과 막대는 실제 비율(' + annualPctLabel + ')이 작아 최소 폭으로 표시했어요';
+      }
+    }
 
     return {
       totalHours: totalHours, savedHours: savedHours, savedCost: savedCost, annual: annual,
@@ -655,7 +680,9 @@
       totalHoursText: totalHoursText, savedHoursText: savedHoursText, savedCostText: savedCostText, annualText: annualText,
       paybackDaysText: paybackDaysText, paybackMonthsText: paybackMonthsText, paybackFull: paybackFull,
       gaugeCenter: gaugeCenter, gaugeAria: gaugeAria,
-      baseW: baseW, annualW: annualW, basePct: basePct, annualPct: annualPct
+      baseW: baseW, annualW: annualW, basePct: basePct, annualPct: annualPct,
+      baseVisW: baseVisW, annualVisW: annualVisW, baseClamped: baseClamped, annualClamped: annualClamped,
+      ratio: ratio, ratioText: ratioText, barFootText: barFootText
     };
   }
 
@@ -681,6 +708,7 @@
   var elBarBase = $('barBase');
   var elBarAnnual = $('barAnnual');
   var elBarAnnualValue = $('barAnnualValue');
+  var elBarFoot = $('barFoot');
   var elTotalFormula = $('totalFormula');
   var elCostFormula = $('costFormula');
   var elRowTotalHours = $('rowTotalHours');
@@ -757,12 +785,17 @@
     elGaugeCenter.textContent = v.gaugeCenter;
     elPaybackLevel.textContent = v.level;
 
-    elBarBase.setAttribute('width', String(v.baseW));
+    elBarBase.setAttribute('width', String(v.baseVisW));
     elBarBase.setAttribute('data-pct', String(v.basePct));
-    elBarAnnual.setAttribute('width', String(v.annualW));
+    elBarBase.setAttribute('data-true-w', String(v.baseW));
+    elBarBase.setAttribute('data-minw', v.baseClamped ? '1' : '0');
+    elBarAnnual.setAttribute('width', String(v.annualVisW));
     elBarAnnual.setAttribute('data-pct', String(v.annualPct));
-    elBarChart.setAttribute('aria-label', '도입 기준가 49,000원 대비 연간 예상 효과 ' + v.annualText);
+    elBarAnnual.setAttribute('data-true-w', String(v.annualW));
+    elBarAnnual.setAttribute('data-minw', v.annualClamped ? '1' : '0');
+    elBarChart.setAttribute('aria-label', '도입 기준가 ' + fmtNum(BASE_PRICE) + '원 대비 연간 예상 효과 ' + v.annualText + (v.hasSaving ? ' · ' + v.ratioText : ''));
     elBarAnnualValue.textContent = v.annualText;
+    elBarFoot.textContent = v.barFootText;
 
     elTotalFormula.textContent = '하루 ' + fmtNum(state.minutes) + '분 × 주 ' + state.days + '일 × 4.345주 × ' + state.people + '명';
     elRowTotalHours.textContent = v.totalHoursText;
