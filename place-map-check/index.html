@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F4F6">
+<title>매장 지도·플레이스 점검기</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#F2F4F6; --card:#FFFFFF; --card-2:#F2F4F6; --line:#E5E8EB; --line-strong:#D1D6DB;
+    --text:#191F28; --text-2:#4E5968; --text-3:#636E7C;
+    --accent:#3182F6; --accent-strong:#1B64DA; --accent-weak:#E8F3FF; --on-accent:#FFFFFF;
+    --btn-bg:#3182F6;
+    --ok:#03B26C; --ok-ink:#037A4D; --ok-weak:#E8FAF2; --ok-border:#8FE0BF;
+    --warn:#F59E0B; --warn-ink:#8A5A00; --warn-weak:#FFF7E6;
+    --danger:#F04452; --danger-ink:#C5232F; --danger-weak:#FFECEE;
+    --shadow:0 1px 2px rgba(0,0,0,.03); --sheet-shadow:0 -8px 28px rgba(0,0,0,.16);
+    --hero:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF;
+    --arc-track:rgba(255,255,255,.28);
+    --brand-bg:#E1F4F9; --brand-ink:#0A6E8A;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101012; --card:#1C1C1E; --card-2:#26262A; --line:#2E2E32; --line-strong:#3E3E45;
+      --text:#F2F4F6; --text-2:#B0B8C1; --text-3:#8B95A1;
+      --accent:#4B93FF; --accent-strong:#7FB2FF; --accent-weak:#1A2A45; --on-accent:#FFFFFF;
+      --btn-bg:#4B93FF;
+      --ok:#2ED187; --ok-ink:#5FE0A8; --ok-weak:#123A2C; --ok-border:#2A6B50;
+      --warn:#F5B73B; --warn-ink:#FFD27A; --warn-weak:#3A2F12;
+      --danger:#FF6B76; --danger-ink:#FF9AA3; --danger-weak:#3B1B20;
+      --shadow:none; --sheet-shadow:0 -8px 28px rgba(0,0,0,.5);
+      --hero:#1B64DA; --on-hero:#FFFFFF; --on-hero-2:#E6EEFF;
+      --arc-track:rgba(255,255,255,.28);
+      --brand-bg:#173A44; --brand-ink:#7FD6EE;
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.01em; word-break:keep-all; overflow-wrap:anywhere;
+    min-height:100vh; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+  }
+  button, input, textarea{ font:inherit; color:inherit; }
+  button{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:480px; margin:0 auto; padding:0 16px calc(36px + env(safe-area-inset-bottom)); }
+  .appbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding-top:calc(10px + env(safe-area-inset-top)); }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-mark{ flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:var(--brand-bg); color:var(--brand-ink); display:flex; align-items:center; justify-content:center; }
+  .brand-text{ min-width:0; }
+  .brand-name{ margin:0; font-size:1.04rem; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; line-height:1.25; color:var(--text); }
+  .brand-sub{ margin:1px 0 0; font-size:.78rem; font-weight:600; color:var(--text-2); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn{ flex:0 0 auto; min-height:44px; min-width:56px; padding:0 13px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:.86rem; font-weight:700; box-shadow:none; }
+  .icon-btn:active{ transform:scale(.97); }
+
+  .card{ background:var(--card); border-radius:20px; padding:20px; margin-top:12px; border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  @media (prefers-color-scheme: dark){ .card, .more-tools{ border-color:rgba(255,255,255,.06); } }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .card-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .pill{ flex:0 0 auto; font-size:.72rem; font-weight:800; color:var(--accent-strong); background:var(--accent-weak); padding:5px 9px; border-radius:999px; white-space:nowrap; }
+
+  /* ---------- HERO (v3 단색 블루) ---------- */
+  .hero{ margin-top:10px; padding:20px 18px 18px; border-radius:20px; color:var(--on-hero); background:#1B64DA; border:0; box-shadow:none; }
+  .free-badge{ display:inline-flex; align-items:center; margin-bottom:10px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.16); color:#FFFFFF; border:1px solid rgba(255,255,255,.30); font-size:.78rem; font-weight:800; letter-spacing:-0.01em; line-height:1.3; white-space:nowrap; }
+  .hero-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hero-copy{ flex:1 1 auto; min-width:0; }
+  .hero-label{ display:flex; align-items:center; gap:6px; font-size:.84rem; font-weight:700; color:var(--on-hero-2); }
+  .hero-score-line{ display:flex; align-items:baseline; flex-wrap:wrap; gap:0 4px; margin-top:4px; }
+  .hero-score{ font-size:2.6rem; font-weight:800; line-height:1.05; letter-spacing:-0.03em; color:#FFFFFF; font-variant-numeric:tabular-nums; display:inline-block; }
+  .hero-score.pop{ animation:scorePop .3s ease; }
+  @keyframes scorePop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
+  .hero-score-unit{ font-size:1.02rem; font-weight:800; color:#FFFFFF; }
+  .hero-score-max{ font-size:.8rem; font-weight:700; color:var(--on-hero-2); margin-left:2px; }
+  .grade-badge{ display:inline-flex; align-items:center; margin-top:8px; font-size:.8rem; font-weight:800; padding:5px 11px; border-radius:999px; border:1px solid rgba(255,255,255,.40); color:#FFFFFF; background:rgba(255,255,255,.16); white-space:nowrap; }
+
+  .gauge{ position:relative; flex:0 0 auto; width:108px; height:108px; }
+  .gauge svg{ width:100%; height:100%; display:block; }
+  .gauge-track{ fill:none; stroke:var(--arc-track); stroke-width:10; }
+  .gauge-progress{ fill:none; stroke:#FFFFFF; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .3s ease; }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+  .gauge-center span{ font-size:1.06rem; font-weight:800; color:#FFFFFF; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .gauge-center small{ font-size:.68rem; font-weight:700; color:var(--on-hero-2); }
+
+  .hero-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+  .chip{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:6px 11px; font-size:.78rem; font-weight:700; color:#FFFFFF; white-space:nowrap; }
+  .chip b{ color:#FFFFFF; font-weight:800; font-variant-numeric:tabular-nums; }
+  .hero-note{ margin:12px 0 0; font-size:.84rem; color:var(--on-hero-2); line-height:1.5; }
+
+  /* ---------- PRESET ---------- */
+  .preset-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .preset{ display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; min-height:58px; padding:9px 12px; border-radius:14px; border:1px solid var(--line); background:var(--card); text-align:left; transition:background .14s ease, border-color .14s ease, transform .1s ease; }
+  .preset:active{ transform:scale(.98); }
+  .preset-name{ font-size:.92rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); line-height:1.3; }
+  .preset-meta{ font-size:.72rem; font-weight:600; color:var(--text-3); line-height:1.3; }
+  .preset.active{ background:var(--accent-weak); border-color:var(--accent); }
+  .preset.active .preset-name{ color:var(--accent-strong); }
+  .preset.active .preset-meta{ color:var(--text-2); }
+  .preset-note{ margin:11px 2px 0; font-size:.78rem; font-weight:700; color:var(--accent-strong); line-height:1.45; }
+  .preset-tip{ margin:4px 2px 0; font-size:.82rem; font-weight:600; color:var(--text-2); line-height:1.5; }
+
+  /* ---------- FILTER SEGMENT ---------- */
+  .seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; background:var(--card-2); border-radius:14px; }
+  .seg-btn{ min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--text-2); font-size:.94rem; font-weight:700; }
+  .seg-btn.active{ background:var(--accent-weak); color:var(--accent-strong); font-weight:800; }
+  .filter-desc{ margin:10px 2px 0; font-size:.8rem; font-weight:600; color:var(--text-2); line-height:1.45; }
+
+  /* ---------- BUTTONS ---------- */
+  .btn{ min-height:48px; border-radius:14px; border:0; font-weight:800; font-size:1.17rem; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; transition:transform .12s ease; }
+  .btn:active{ transform:scale(.975); }
+  .btn-primary{ background:var(--btn-bg); color:#FFFFFF; }
+  .btn-outline{ background:var(--accent-weak); color:var(--accent-strong); }
+  .btn-ghost{ background:var(--card-2); color:var(--text); border:1px solid var(--line); }
+  .btn-block{ display:flex; width:100%; margin-top:12px; }
+  .btn-lg{ min-height:52px; font-size:1.17rem; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .btn:disabled:active{ transform:none; }
+
+  /* ---------- CHECKLIST ---------- */
+  .cat-card{ padding:18px 16px 16px; }
+  .cat-head{ display:flex; align-items:baseline; gap:9px; }
+  .cat-num{ font-size:.98rem; font-weight:800; color:var(--accent-strong); flex:0 0 auto; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .cat-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; min-width:0; }
+  .cat-count{ margin-left:auto; flex:0 0 auto; font-size:.86rem; font-weight:800; color:var(--text-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cat-bar{ height:6px; border-radius:999px; background:var(--line); margin:11px 2px 0; overflow:hidden; }
+  .cat-bar-fill{ display:block; height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .25s ease, background .2s ease; }
+  .cat-card.cat-complete .cat-bar-fill{ background:var(--ok); }
+  .cat-hint{ margin:10px 2px 11px; padding:9px 11px; border-radius:12px; background:var(--card-2); color:var(--text-2); font-size:.8rem; font-weight:600; line-height:1.45; }
+
+  .item-list{ display:flex; flex-direction:column; gap:8px; }
+  .item{ display:flex; align-items:flex-start; gap:11px; width:100%; min-height:58px; padding:14px 13px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); text-align:left; font-size:.94rem; font-weight:600; line-height:1.45; letter-spacing:-0.01em; transition:background .16s ease, border-color .16s ease, transform .1s ease; }
+  .item:active{ transform:scale(.985); }
+  .item-box{ flex:0 0 auto; width:26px; height:26px; margin-top:1px; border-radius:8px; border:2px solid var(--line-strong); background:var(--card); display:flex; align-items:center; justify-content:center; color:#FFFFFF; transition:background .16s ease, border-color .16s ease; }
+  .item-box svg{ display:block; flex:0 0 auto; }
+  .item-box path{ fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .2s ease .04s; }
+  .item-text{ flex:1 1 auto; min-width:0; }
+  .core-badge{ flex:0 0 auto; align-self:center; font-size:.68rem; font-weight:800; padding:3px 7px; border-radius:999px; background:var(--accent-weak); color:var(--accent-strong); white-space:nowrap; line-height:1.3; }
+  .item.checked{ background:var(--ok-weak); border-color:var(--ok); }
+  .item.checked .item-box{ background:var(--ok); border-color:var(--ok); }
+  .item.checked .item-box path{ stroke-dashoffset:0; }
+  .item.checked .item-text{ color:var(--text-2); }
+  .item.pop .item-box{ animation:checkPop .28s ease; }
+  @keyframes checkPop{ 0%{ transform:scale(.75); } 55%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+  .cat-alldone{ margin:2px 2px 0; font-size:.82rem; font-weight:700; color:var(--ok-ink); text-align:center; padding:10px 6px; border-radius:12px; background:var(--ok-weak); }
+
+  /* ---------- REPORT ---------- */
+  .report-cats{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .report-cat{ display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:6px 8px; }
+  .report-cat-num{ font-size:.86rem; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+  .report-cat-title{ font-size:.92rem; font-weight:700; color:var(--text); min-width:0; }
+  .report-cat-count{ font-size:.86rem; font-weight:800; color:var(--text-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .report-bar{ grid-column:1 / -1; display:block; height:6px; border-radius:999px; background:var(--line); overflow:hidden; }
+  .report-bar-fill{ display:block; height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .25s ease, background .2s ease; }
+  .report-cat.is-complete .report-bar-fill{ background:var(--ok); }
+  .report-sub{ margin:18px 0 0; font-size:.96rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .top3-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .top3-item{ display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:14px; background:var(--card-2); }
+  .top3-rank{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--accent-weak); color:var(--accent-strong); font-size:.82rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .top3-body{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .top3-cat{ font-size:.72rem; font-weight:800; color:var(--accent-strong); }
+  .top3-text{ font-size:.92rem; font-weight:700; color:var(--text); line-height:1.45; }
+  .top3-empty{ margin:10px 0 0; padding:12px; border-radius:14px; background:var(--ok-weak); color:var(--ok-ink); font-size:.86rem; font-weight:700; text-align:center; line-height:1.45; }
+  .manual-copy{ margin-top:10px; padding:12px; border-radius:14px; background:var(--card-2); border:1px solid var(--line); }
+  .manual-copy-msg{ margin:0 0 8px; font-size:.82rem; font-weight:600; color:var(--text-2); line-height:1.45; }
+  .manual-copy-text{ display:block; width:100%; min-height:180px; resize:vertical; border-radius:12px; border:1px solid var(--line-strong); background:var(--card); color:var(--text); padding:10px 12px; font-size:.84rem; line-height:1.5; word-break:break-all; letter-spacing:0; }
+
+  /* ---------- CTA ---------- */
+  .cta-card{ border-top:1px solid rgba(0,0,0,.04); }
+  .cta-msg{ margin:12px 0 0; padding:11px 12px; border-radius:12px; background:var(--accent-weak); color:var(--accent-strong); font-size:.86rem; font-weight:800; line-height:1.45; }
+  .cta-desc{ margin:10px 0 0; font-size:.88rem; color:var(--text-2); line-height:1.55; }
+  .cta-sub{ margin:9px 2px 0; font-size:.76rem; font-weight:600; color:var(--text-3); line-height:1.45; }
+  .cta-notice{ margin:14px 0 0; padding:11px 12px; border-radius:12px; background:var(--card-2); color:var(--text-2); font-size:.8rem; font-weight:600; line-height:1.5; }
+
+  .disclaimer{ margin:18px 4px 0; font-size:.8rem; color:var(--text-2); line-height:1.55; }
+
+  /* ---------- MORE TOOLS ---------- */
+  .more-tools{ margin-top:14px; padding:20px; border-radius:20px; background:var(--card); border:1px solid rgba(0,0,0,.04); box-shadow:var(--shadow); }
+  .more-title{ margin:0; font-size:1.02rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .more-desc{ margin:6px 0 0; font-size:.84rem; color:var(--text-2); line-height:1.5; }
+  .more-hub{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:50px; margin-top:12px; padding:0 14px; border-radius:14px; background:var(--btn-bg); color:#FFFFFF; font-size:1.17rem; font-weight:800; text-decoration:none; text-align:center; }
+  .more-hub:active{ transform:scale(.985); }
+  .more-links{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .more-link{ flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card-2); color:var(--accent-strong); font-size:.84rem; font-weight:800; text-decoration:none; text-align:center; line-height:1.35; }
+  .more-link:active{ transform:scale(.985); }
+
+  /* ---------- SHEET / TOAST ---------- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(17,19,23,.55); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .sheet{ width:100%; max-width:480px; background:var(--card); border-radius:24px 24px 0 0; padding:12px 20px calc(24px + env(safe-area-inset-bottom)); box-shadow:var(--sheet-shadow); max-height:88vh; overflow-y:auto; }
+  .sheet-handle{ width:40px; height:4px; border-radius:999px; background:var(--line-strong); margin:0 auto 14px; }
+  .sheet-title{ margin:0 0 6px; font-size:1.14rem; font-weight:800; letter-spacing:-0.02em; color:var(--text); }
+  .sheet-sub{ margin:0 0 14px; font-size:.9rem; color:var(--text-2); line-height:1.55; }
+
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px); max-width:340px; width:calc(100% - 48px); background:#191F28; color:#FFFFFF; padding:12px 16px; border-radius:14px; font-size:.9rem; font-weight:700; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:80; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  @media (prefers-color-scheme: dark){
+    .modal-backdrop{ background:rgba(0,0,0,.62); }
+    .toast{ background:#F2F4F6; color:#191F28; }
+  }
+
+  @media (max-width: 359px){
+    .app{ padding-left:14px; padding-right:14px; }
+    .hero{ padding:16px 14px 16px; }
+    .gauge{ width:92px; height:92px; }
+    .hero-score{ font-size:2.1rem; }
+    .hero-score-max{ font-size:.74rem; }
+    .card{ padding:16px 14px 14px; }
+    .cat-card{ padding:16px 12px 12px; }
+    .cat-num{ font-size:.9rem; }
+    .cat-title{ font-size:.96rem; }
+    .item{ padding:13px 11px; gap:9px; font-size:.91rem; }
+    .preset{ padding:9px 10px; }
+    .preset-name{ font-size:.88rem; }
+    .preset-meta{ font-size:.69rem; }
+    .brand{ gap:8px; }
+    .brand-mark{ width:34px; height:34px; }
+    .brand-name{ font-size:.86rem; white-space:normal; line-height:1.2; }
+    .brand-sub{ font-size:.7rem; }
+    .icon-btn{ min-width:52px; padding:0 10px; font-size:.8rem; }
+    .pill{ font-size:.68rem; padding:4px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle></svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-name">매장 지도·플레이스 점검기</h1>
+        <p class="brand-sub">매장 정보 기본 완성도, 16항목 자가 점검</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnResetData" data-testid="btn-reset-data" type="button" aria-label="점검 내용 전체 초기화">초기화</button>
+  </header>
+
+  <section class="hero" id="heroCard" data-grade="low" aria-live="polite" aria-label="매장 정보 기본 완성도 점수 요약">
+    <span class="free-badge" data-testid="free-badge">무료 · 설치 없음</span>
+    <div class="hero-top">
+      <div class="hero-copy">
+        <div class="hero-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle></svg>
+          매장 정보 기본 완성도
+        </div>
+        <div class="hero-score-line">
+          <span class="hero-score" id="scoreValue" data-testid="score-value">0</span>
+          <span class="hero-score-unit">점</span>
+          <span class="hero-score-max">/ 100점</span>
+        </div>
+        <span class="grade-badge" id="gradeBadge" data-testid="grade-badge" data-grade="low">우선 정비 필요</span>
+      </div>
+      <div class="gauge" id="gaugeWrap" data-testid="gauge" role="img" aria-label="기본 완성도 0점">
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+          <circle class="gauge-progress" id="gaugeProgress" data-testid="gauge-progress" data-pct="0" cx="60" cy="60" r="50" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+        </svg>
+        <div class="gauge-center"><span id="gaugeCount" data-testid="gauge-count">0/16</span><small>확인</small></div>
+      </div>
+    </div>
+    <div class="hero-chips">
+      <span class="chip">확인 <b id="doneChip" data-testid="done-count">0/16</b></span>
+      <span class="chip">누락 <b id="remainChip" data-testid="remain-count">16개</b></span>
+      <span class="chip">핵심 누락 <b id="coreRemainChip" data-testid="core-remain-count">4개</b></span>
+    </div>
+    <p class="hero-note" id="heroNote" data-testid="hero-note">항목을 하나씩 확인하면 점수가 올라가요.</p>
+  </section>
+
+  <section class="card preset-card" aria-label="업종 빠른 프리셋">
+    <div class="card-head">
+      <h2 class="card-title">업종 빠른 프리셋</h2>
+      <span class="pill">예시·우선 팁</span>
+    </div>
+    <div class="preset-grid" id="presetGrid" role="group" aria-label="업종 선택">
+      <button class="preset active" type="button" data-preset="food" data-testid="preset-food" aria-pressed="true"><span class="preset-name">음식점·카페</span><span class="preset-meta">영업시간·메뉴·주차</span></button>
+      <button class="preset" type="button" data-preset="academy" data-testid="preset-academy" aria-pressed="false"><span class="preset-name">학원·클래스</span><span class="preset-meta">시간표·상담·커리큘럼</span></button>
+      <button class="preset" type="button" data-preset="beauty" data-testid="preset-beauty" aria-pressed="false"><span class="preset-name">뷰티·필라테스</span><span class="preset-meta">가격·예약·최근 사진</span></button>
+      <button class="preset" type="button" data-preset="stay" data-testid="preset-stay" aria-pressed="false"><span class="preset-name">숙박·로컬매장</span><span class="preset-meta">체크인·위치·입구 사진</span></button>
+    </div>
+    <p class="preset-note" id="presetNote" data-testid="preset-note">음식점·카페 기준 · 핵심 항목 4개 우선 점검</p>
+    <p class="preset-tip" id="presetTip" data-testid="preset-tip">우선 팁: 영업시간·주차 안내·대표 메뉴 사진부터 채우면 손님이 헤매지 않아요.</p>
+  </section>
+
+  <section class="card filter-card" aria-label="체크리스트 표시 필터">
+    <div class="card-head">
+      <h2 class="card-title">체크리스트 보기</h2>
+      <span class="pill" id="filterCount" data-testid="filter-count">전체 16개</span>
+    </div>
+    <div class="seg" id="filterSeg" role="group" aria-label="체크리스트 필터">
+      <button class="seg-btn active" id="btnFilterAll" data-testid="btn-filter-all" type="button" aria-pressed="true">전체 보기</button>
+      <button class="seg-btn" id="btnFilterMissing" data-testid="btn-filter-missing" type="button" aria-pressed="false">미완료만</button>
+    </div>
+    <p class="filter-desc" id="filterDesc" data-testid="filter-desc">16개 항목 전체를 보여줘요.</p>
+  </section>
+
+  <div id="checklist" data-testid="checklist" aria-label="매장 지도 정보 점검 항목"></div>
+
+  <section class="card report-card" id="reportCard" aria-label="점검 결과 리포트">
+    <div class="card-head">
+      <h2 class="card-title">점검 결과 리포트</h2>
+      <span class="pill">자동 정리</span>
+    </div>
+    <ul class="report-cats" id="reportCats" data-testid="report-cats">
+      <li class="report-cat" data-testid="report-cat-1">
+        <span class="report-cat-num" aria-hidden="true">01</span><span class="report-cat-title">기본 정보</span><span class="report-cat-count" id="reportCount1" data-testid="report-count-1">0/4</span>
+        <span class="report-bar"><span class="report-bar-fill" id="reportBar1" data-testid="report-bar-1"></span></span>
+      </li>
+      <li class="report-cat" data-testid="report-cat-2">
+        <span class="report-cat-num" aria-hidden="true">02</span><span class="report-cat-title">사진·비주얼</span><span class="report-cat-count" id="reportCount2" data-testid="report-count-2">0/4</span>
+        <span class="report-bar"><span class="report-bar-fill" id="reportBar2" data-testid="report-bar-2"></span></span>
+      </li>
+      <li class="report-cat" data-testid="report-cat-3">
+        <span class="report-cat-num" aria-hidden="true">03</span><span class="report-cat-title">소식·콘텐츠</span><span class="report-cat-count" id="reportCount3" data-testid="report-count-3">0/4</span>
+        <span class="report-bar"><span class="report-bar-fill" id="reportBar3" data-testid="report-bar-3"></span></span>
+      </li>
+      <li class="report-cat" data-testid="report-cat-4">
+        <span class="report-cat-num" aria-hidden="true">04</span><span class="report-cat-title">FAQ·응대</span><span class="report-cat-count" id="reportCount4" data-testid="report-count-4">0/4</span>
+        <span class="report-bar"><span class="report-bar-fill" id="reportBar4" data-testid="report-bar-4"></span></span>
+      </li>
+    </ul>
+    <h3 class="report-sub">이번 달 우선 정비 TOP 3</h3>
+    <ol class="top3-list" id="top3List" data-testid="top3-list" aria-label="이번 달 우선 정비 TOP 3"></ol>
+    <p class="top3-empty" id="top3Empty" data-testid="top3-empty" hidden>16개 항목을 모두 확인했어요. 이번 달은 정비할 항목이 없어요.</p>
+    <button class="btn btn-outline btn-block" id="btnCopySummary" data-testid="btn-copy-summary" type="button">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="12" rx="2.4"></rect><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"></path></svg>
+      체크리스트 요약 복사
+    </button>
+    <div class="manual-copy" id="manualCopy" data-testid="manual-copy" hidden>
+      <p class="manual-copy-msg" id="manualCopyMsg">자동 복사가 안 돼요. 아래 글자를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+      <textarea class="manual-copy-text" id="manualCopyText" data-testid="manual-copy-text" readonly aria-label="복사할 점검 요약 전문"></textarea>
+      <button class="btn btn-ghost btn-block" id="btnCloseManual" data-testid="btn-close-manual" type="button">닫기</button>
+    </div>
+  </section>
+
+  <section class="card cta-card" id="ctaCard" aria-label="매장 지도 정보 월 관리 안내">
+    <h2 class="card-title">매장 소식·사진·FAQ, 매달 새로 챙기기</h2>
+    <p class="cta-msg" id="ctaMessage" data-testid="cta-message">누락 항목이 16개 있어요 — 소식·사진·FAQ까지 월 관리로 한 번에</p>
+    <p class="cta-desc">포털 지도 매장 콘텐츠 월 관리: 소식/사진/FAQ — 매달 올릴 소식·사진·FAQ를 대신 정리해 드려요. 작업 범위와 가격은 크몽에서 확인할 수 있어요.</p>
+    <a class="btn btn-primary btn-block btn-lg" id="ctaLink" data-testid="cta-link" href="https://kmong.com/gig/986136" target="_blank" rel="noopener noreferrer">
+      크몽 6호 월 관리 보기
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M9 7h8v8"></path></svg>
+    </a>
+    <p class="cta-sub" data-testid="cta-sub">포털 지도 매장 콘텐츠 월 관리 · 월 190,000원~</p>
+    <a class="btn btn-outline btn-block" id="ctaPortfolio" data-testid="cta-portfolio" href="https://hwangmind-jpg.github.io/portfolio/" target="_blank" rel="noopener noreferrer">공식 포트폴리오·무료 진단</a>
+    <p class="cta-notice" id="ctaNotice" data-testid="cta-notice">상위 노출이나 매출을 보장하지 않으며, 매장 정보의 기본 완성도를 스스로 점검하는 무료 도구입니다.</p>
+  </section>
+
+  <p class="disclaimer">이 점검기는 매장 정보의 기본 완성도를 스스로 점검하는 무료 참고 도구이며, 상위 노출이나 매출을 보장하지 않아요. 체크한 내용은 이 기기에만 저장돼요.</p>
+
+  <section class="more-tools" aria-label="다른 무료 도구 보기">
+    <h2 class="more-title">다른 무료 도구 보기</h2>
+    <p class="more-desc">설치·회원가입 없이 바로 쓰는 무료 미니앱이 더 있어요.</p>
+    <a class="more-hub" href="https://hwangmind-jpg.github.io/" target="_blank" rel="noopener noreferrer" data-testid="more-hub">무료 미니앱 전체 보기 →</a>
+    <div class="more-links">
+      <a class="more-link" href="https://hwangmind-jpg.github.io/detail-page-check/" target="_blank" rel="noopener noreferrer" data-testid="more-related-1">상세페이지 점검기</a>
+      <a class="more-link" href="https://hwangmind-jpg.github.io/grant-match-calc/" target="_blank" rel="noopener noreferrer" data-testid="more-related-2">지원사업 자격 확인기</a>
+    </div>
+  </section>
+</div>
+
+<!-- 초기화 확인 -->
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirmTitle">점검 내용을 모두 지울까요?</h2>
+    <p class="sheet-sub" id="confirmDesc">체크한 항목과 선택한 업종이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <button class="btn btn-primary btn-block" id="btnConfirmReset" data-testid="btn-confirm-reset" type="button">초기화하기</button>
+    <button class="btn btn-ghost btn-block" id="btnCancelReset" data-testid="btn-cancel-reset" type="button">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'tossminiapp.placemapcheck.v1';
+  var GAUGE_R = 50;
+  var GAUGE_C = 2 * Math.PI * GAUGE_R;
+  var SHEET_BACKDROP_GUARD_MS = 450;
+
+  var CATEGORIES = [
+    { key: 'basic', num: '01', title: '기본 정보', items: [
+      { id: 'b1', text: '영업시간·휴무가 요일별로 정확하게 적혀 있다' },
+      { id: 'b2', text: '대표전화·길찾기 버튼으로 바로 연결된다' },
+      { id: 'b3', text: '주소·주차·위치 안내가 최신 상태로 적혀 있다' },
+      { id: 'b4', text: '예약·상담 신청 링크가 연결되어 있다' }
+    ] },
+    { key: 'photo', num: '02', title: '사진·비주얼', items: [
+      { id: 'p1', text: '대표사진이 최근 6개월 안에 새로 찍은 사진이다' },
+      { id: 'p2', text: '외부·입구 사진이 있어 처음 방문해도 찾기 쉽다' },
+      { id: 'p3', text: '내부·공간 또는 메뉴 사진이 충분히 들어 있다' },
+      { id: 'p4', text: '과도한 보정이나 글자 없는 원본 사진 위주다' }
+    ] },
+    { key: 'news', num: '03', title: '소식·콘텐츠', items: [
+      { id: 'n1', text: '최근 30일 안에 새 소식을 올렸다' },
+      { id: 'n2', text: '휴무·이벤트·변경 사항을 공지로 알렸다' },
+      { id: 'n3', text: '대표 메뉴·서비스 설명이 가격과 함께 적혀 있다' },
+      { id: 'n4', text: '고객이 실제로 검색하는 키워드가 자연스럽게 들어 있다' }
+    ] },
+    { key: 'faq', num: '04', title: 'FAQ·응대', items: [
+      { id: 'f1', text: '자주 묻는 질문을 5개 이상 올렸다' },
+      { id: 'f2', text: '주차·예약·취소(환불) 안내를 FAQ에 담았다' },
+      { id: 'f3', text: '리뷰 답글을 일관된 말투로 달고 있다' },
+      { id: 'f4', text: '전화·채팅 문의가 지도 프로필에서 바로 연결된다' }
+    ] }
+  ];
+
+  var PRESETS = [
+    { id: 'food', name: '음식점·카페', meta: '영업시간·메뉴·주차',
+      priority: ['b1', 'b3', 'p3', 'n3'],
+      tip: '우선 팁: 영업시간·주차 안내·대표 메뉴 사진부터 채우면 손님이 헤매지 않아요.',
+      hints: {
+        basic: '예: "매일 11:00–22:00 · 브레이크 15:00–17:00 · 매주 월요일 휴무"처럼 요일별로 적어 주세요.',
+        photo: '예: 점심 시간대 매장 내부와 대표 메뉴 3종을 가까이에서 찍어 보여 주세요.',
+        news: '예: "이번 주 신메뉴", "임시 휴무"를 소식으로 먼저 알려 주세요.',
+        faq: '예: "주차 가능한가요?", "예약 받나요?", "단체석 있나요?"를 FAQ로 정리하세요.'
+      } },
+    { id: 'academy', name: '학원·클래스', meta: '시간표·상담·커리큘럼',
+      priority: ['b1', 'b4', 'n3', 'f1'],
+      tip: '우선 팁: 수업 시간표·상담 신청 링크·커리큘럼 설명을 먼저 보여 주세요.',
+      hints: {
+        basic: '예: "평일 14:00–21:00 · 주말 10:00–18:00 · 매주 일요일 휴무"처럼 수업 시간 기준으로 적어 주세요.',
+        photo: '예: 실제 수업 풍경과 교재·시설 사진 위주로 보여 주세요.',
+        news: '예: "신규 반 개강", "방학 특강 모집"을 소식으로 올려 주세요.',
+        faq: '예: "체험 수업 있나요?", "셔틀 운행하나요?", "환불 규정은?"을 FAQ로 정리하세요.'
+      } },
+    { id: 'beauty', name: '뷰티·필라테스', meta: '가격·예약·최근 사진',
+      priority: ['b1', 'b4', 'p1', 'f2'],
+      tip: '우선 팁: 시술·수업 가격과 예약 링크, 최근 대표사진을 먼저 챙기세요.',
+      hints: {
+        basic: '예: "화–토 10:00–20:00 · 일요일 휴무 · 예약제 운영"처럼 적어 주세요.',
+        photo: '예: 시술 전후 컷은 과한 보정 없이, 공간 사진과 함께 보여 주세요.',
+        news: '예: "이달의 이벤트", "원장 휴무 안내"를 소식으로 올려 주세요.',
+        faq: '예: "주차 되나요?", "취소는 언제까지?", "첫 방문 준비물은?"을 FAQ로 정리하세요.'
+      } },
+    { id: 'stay', name: '숙박·로컬매장', meta: '체크인·위치·입구 사진',
+      priority: ['b1', 'b3', 'p2', 'f2'],
+      tip: '우선 팁: 체크인·주차 안내와 입구 사진을 먼저 채워 찾아오기 쉽게 하세요.',
+      hints: {
+        basic: '예: "체크인 15:00 · 체크아웃 11:00 · 주차 무료"처럼 시간과 조건을 적어 주세요.',
+        photo: '예: 건물 외관·입구 간판·객실(매장) 내부를 밝은 낮에 찍어 주세요.',
+        news: '예: "성수기 요금", "연휴 운영 시간"을 소식으로 미리 알려 주세요.',
+        faq: '예: "반려동물 동반 가능?", "취소·환불 규정은?", "조식 시간은?"을 FAQ로 정리하세요.'
+      } }
+  ];
+
+  var ALL_ITEMS = [];
+  var ITEM_BY_ID = {};
+  CATEGORIES.forEach(function (cat) {
+    cat.items.forEach(function (it) { it.cat = cat.key; it.catTitle = cat.title; ALL_ITEMS.push(it); ITEM_BY_ID[it.id] = it; });
+  });
+  var CORE_TOTAL = ALL_ITEMS.length;
+
+  function presetExists(id) {
+    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) return true; }
+    return false;
+  }
+  function presetById(id) {
+    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) return PRESETS[i]; }
+    return PRESETS[0];
+  }
+  function isPriority(preset, id) { return preset.priority.indexOf(id) !== -1; }
+
+  function defaultState() { return { preset: 'food', checked: {}, filter: 'all' }; }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return base;
+      if (typeof p.preset === 'string' && presetExists(p.preset)) base.preset = p.preset;
+      if (p.checked && typeof p.checked === 'object' && !Array.isArray(p.checked)) {
+        ALL_ITEMS.forEach(function (it) { if (p.checked[it.id] === true) base.checked[it.id] = true; });
+      }
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ preset: state.preset, checked: state.checked }));
+    } catch (e) { /* 저장 불가 환경에서도 동작 */ }
+  }
+
+  var state = loadState();
+  var lastScore = -1;
+  var sheetOpenedAt = 0;
+  function backdropAllowed() { return Date.now() - sheetOpenedAt >= SHEET_BACKDROP_GUARD_MS; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elHero = $('heroCard');
+  var elScore = $('scoreValue');
+  var elGradeBadge = $('gradeBadge');
+  var elGaugeWrap = $('gaugeWrap');
+  var elGaugeProgress = $('gaugeProgress');
+  var elGaugeCount = $('gaugeCount');
+  var elDoneChip = $('doneChip');
+  var elRemainChip = $('remainChip');
+  var elCoreRemainChip = $('coreRemainChip');
+  var elHeroNote = $('heroNote');
+  var elPresetGrid = $('presetGrid');
+  var elPresetNote = $('presetNote');
+  var elPresetTip = $('presetTip');
+  var elFilterCount = $('filterCount');
+  var elFilterDesc = $('filterDesc');
+  var elBtnFilterAll = $('btnFilterAll');
+  var elBtnFilterMissing = $('btnFilterMissing');
+  var elChecklist = $('checklist');
+  var elTop3List = $('top3List');
+  var elTop3Empty = $('top3Empty');
+  var elBtnCopySummary = $('btnCopySummary');
+  var elManualCopy = $('manualCopy');
+  var elManualText = $('manualCopyText');
+  var elBtnCloseManual = $('btnCloseManual');
+  var elCtaMessage = $('ctaMessage');
+  var elConfirmModal = $('confirmModal');
+  var elBtnResetData = $('btnResetData');
+  var elBtnConfirmReset = $('btnConfirmReset');
+  var elBtnCancelReset = $('btnCancelReset');
+  var elToast = $('toast');
+
+  var reportCatEls = [1, 2, 3, 4].map(function (n) { return document.querySelector('[data-testid="report-cat-' + n + '"]'); });
+  var reportCountEls = [$('reportCount1'), $('reportCount2'), $('reportCount3'), $('reportCount4')];
+  var reportBarEls = [$('reportBar1'), $('reportBar2'), $('reportBar3'), $('reportBar4')];
+
+  var toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2200);
+  }
+
+  var itemRefs = {};
+  var catHintEls = [];
+  var catCountEls = [];
+  var catBarEls = [];
+  var catAlldoneEls = [];
+
+  function clearNode(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function checkBox() {
+    var box = document.createElement('span');
+    box.className = 'item-box';
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" focusable="false" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"></path></svg>';
+    return box;
+  }
+
+  function applyItemVisual(btn, on, animate) {
+    btn.classList.toggle('checked', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on && animate) {
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
+    }
+  }
+
+  function renderChecklist() {
+    var frag = document.createDocumentFragment();
+    CATEGORIES.forEach(function (cat, ci) {
+      var sec = document.createElement('section');
+      sec.className = 'card cat-card';
+      sec.setAttribute('data-testid', 'cat-' + (ci + 1));
+      sec.setAttribute('aria-label', cat.title);
+
+      var head = document.createElement('div');
+      head.className = 'cat-head';
+      var num = document.createElement('span');
+      num.className = 'cat-num';
+      num.setAttribute('aria-hidden', 'true');
+      num.textContent = cat.num;
+      var h2 = document.createElement('h2');
+      h2.className = 'cat-title';
+      h2.textContent = cat.title;
+      var cnt = document.createElement('span');
+      cnt.className = 'cat-count';
+      cnt.setAttribute('data-testid', 'cat-count-' + (ci + 1));
+      cnt.textContent = '0/' + cat.items.length;
+      head.appendChild(num); head.appendChild(h2); head.appendChild(cnt);
+
+      var bar = document.createElement('div');
+      bar.className = 'cat-bar';
+      var fill = document.createElement('span');
+      fill.className = 'cat-bar-fill';
+      fill.setAttribute('data-testid', 'cat-bar-' + (ci + 1));
+      bar.appendChild(fill);
+
+      var hint = document.createElement('p');
+      hint.className = 'cat-hint';
+      hint.setAttribute('data-testid', 'cat-hint-' + (ci + 1));
+
+      var list = document.createElement('div');
+      list.className = 'item-list';
+      cat.items.forEach(function (it) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item';
+        btn.setAttribute('role', 'checkbox');
+        btn.setAttribute('aria-checked', 'false');
+        btn.setAttribute('data-testid', 'item-' + it.id);
+        btn.setAttribute('data-item-id', it.id);
+        var tx = document.createElement('span');
+        tx.className = 'item-text';
+        tx.textContent = it.text;
+        var badge = document.createElement('span');
+        badge.className = 'core-badge';
+        badge.setAttribute('data-testid', 'core-badge-' + it.id);
+        badge.textContent = '핵심';
+        badge.hidden = true;
+        btn.appendChild(checkBox());
+        btn.appendChild(tx);
+        btn.appendChild(badge);
+        if (state.checked[it.id]) applyItemVisual(btn, true, false);
+        list.appendChild(btn);
+        itemRefs[it.id] = { btn: btn, badge: badge };
+      });
+
+      var allDone = document.createElement('p');
+      allDone.className = 'cat-alldone';
+      allDone.setAttribute('data-testid', 'cat-alldone-' + (ci + 1));
+      allDone.hidden = true;
+      allDone.textContent = '이 영역은 빠진 항목이 없어요.';
+
+      sec.appendChild(head); sec.appendChild(bar); sec.appendChild(hint); sec.appendChild(list); sec.appendChild(allDone);
+      frag.appendChild(sec);
+      catHintEls[ci] = hint; catCountEls[ci] = cnt; catBarEls[ci] = fill; catAlldoneEls[ci] = allDone;
+    });
+    elChecklist.appendChild(frag);
+  }
+
+  function computeScore() {
+    var preset = presetById(state.preset);
+    var done = 0;
+    ALL_ITEMS.forEach(function (it) { if (state.checked[it.id]) done++; });
+    var missing = CORE_TOTAL - done;
+    var score = Math.round(done / CORE_TOTAL * 100);
+    var gradeKey = score >= 80 ? 'good' : (score >= 50 ? 'mid' : 'low');
+    var gradeLabel = gradeKey === 'good' ? '기본기 양호' : (gradeKey === 'mid' ? '보완 권장' : '우선 정비 필요');
+    var coreMissing = 0;
+    preset.priority.forEach(function (id) { if (!state.checked[id]) coreMissing++; });
+    var ordered = [];
+    preset.priority.forEach(function (id) { if (!state.checked[id]) ordered.push(id); });
+    ALL_ITEMS.forEach(function (it) { if (!state.checked[it.id] && ordered.indexOf(it.id) === -1) ordered.push(it.id); });
+    var top3 = ordered.slice(0, 3).map(function (id) {
+      var it = ITEM_BY_ID[id];
+      return { id: id, text: it.text, catTitle: it.catTitle, priority: isPriority(preset, id) };
+    });
+    return {
+      preset: preset, total: CORE_TOTAL, done: done, missing: missing, coreMissing: coreMissing,
+      score: score, gradeKey: gradeKey, gradeLabel: gradeLabel, top3: top3
+    };
+  }
+
+  function ctaMessage(v) {
+    if (v.score < 50) return '누락 항목이 ' + v.missing + '개 있어요 — 소식·사진·FAQ까지 월 관리로 한 번에';
+    if (v.score < 80) return '핵심 누락 ' + v.coreMissing + '개 — 매달 소식·사진을 새로 올려 기본기를 채워 보세요';
+    return '기본기는 갖춰졌어요 — 매달 소식·사진을 새로 올려 유지해 보세요';
+  }
+
+  function setPressed(btn, on) {
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function renderTop3(v) {
+    clearNode(elTop3List);
+    if (!v.top3.length) {
+      elTop3List.hidden = true;
+      elTop3Empty.hidden = false;
+      return;
+    }
+    elTop3List.hidden = false;
+    elTop3Empty.hidden = true;
+    v.top3.forEach(function (t, i) {
+      var li = document.createElement('li');
+      li.className = 'top3-item';
+      li.setAttribute('data-testid', 'top3-item-' + (i + 1));
+      var rank = document.createElement('span');
+      rank.className = 'top3-rank';
+      rank.setAttribute('aria-hidden', 'true');
+      rank.textContent = String(i + 1);
+      var body = document.createElement('div');
+      body.className = 'top3-body';
+      var meta = document.createElement('span');
+      meta.className = 'top3-cat';
+      meta.setAttribute('data-testid', 'top3-cat-' + (i + 1));
+      meta.textContent = t.catTitle + (t.priority ? ' · 핵심' : '');
+      var tx = document.createElement('span');
+      tx.className = 'top3-text';
+      tx.setAttribute('data-testid', 'top3-text-' + (i + 1));
+      tx.textContent = t.text;
+      body.appendChild(meta); body.appendChild(tx);
+      li.appendChild(rank); li.appendChild(body);
+      elTop3List.appendChild(li);
+    });
+  }
+
+  function updateAll() {
+    var v = computeScore();
+    var preset = v.preset;
+
+    var presetBtns = elPresetGrid.querySelectorAll('button[data-preset]');
+    for (var i = 0; i < presetBtns.length; i++) {
+      setPressed(presetBtns[i], presetBtns[i].getAttribute('data-preset') === state.preset);
+    }
+    elPresetNote.textContent = preset.name + ' 기준 · 핵심 항목 ' + preset.priority.length + '개 우선 점검';
+    elPresetTip.textContent = preset.tip;
+
+    var filtering = state.filter === 'missing';
+
+    CATEGORIES.forEach(function (cat, ci) {
+      catHintEls[ci].textContent = preset.hints[cat.key] || '';
+      var done = 0;
+      cat.items.forEach(function (it) { if (state.checked[it.id]) done++; });
+      catCountEls[ci].textContent = done + '/' + cat.items.length;
+      catBarEls[ci].style.width = Math.round((done / cat.items.length) * 100) + '%';
+      var sec = document.querySelector('[data-testid="cat-' + (ci + 1) + '"]');
+      if (sec) sec.classList.toggle('cat-complete', done === cat.items.length);
+      catAlldoneEls[ci].hidden = !(filtering && done === cat.items.length);
+      cat.items.forEach(function (it) {
+        var ref = itemRefs[it.id];
+        ref.badge.hidden = !isPriority(preset, it.id);
+        ref.btn.hidden = filtering && !!state.checked[it.id];
+      });
+      if (reportCountEls[ci]) reportCountEls[ci].textContent = done + '/' + cat.items.length;
+      if (reportBarEls[ci]) reportBarEls[ci].style.width = Math.round((done / cat.items.length) * 100) + '%';
+      if (reportCatEls[ci]) reportCatEls[ci].classList.toggle('is-complete', done === cat.items.length);
+    });
+
+    setPressed(elBtnFilterAll, !filtering);
+    setPressed(elBtnFilterMissing, filtering);
+    elFilterDesc.textContent = filtering ? '아직 확인하지 않은 항목만 보여줘요.' : CORE_TOTAL + '개 항목 전체를 보여줘요.';
+    elFilterCount.textContent = filtering ? ('미완료 ' + v.missing + '개') : ('전체 ' + CORE_TOTAL + '개');
+
+    elScore.textContent = String(v.score);
+    if (v.score !== lastScore) {
+      elScore.classList.remove('pop');
+      void elScore.offsetWidth;
+      elScore.classList.add('pop');
+      lastScore = v.score;
+    }
+    elHero.setAttribute('data-grade', v.gradeKey);
+    elGradeBadge.textContent = v.gradeLabel;
+    elGradeBadge.setAttribute('data-grade', v.gradeKey);
+    elGaugeProgress.setAttribute('stroke-dasharray', GAUGE_C.toFixed(2));
+    elGaugeProgress.setAttribute('stroke-dashoffset', String(Math.round(GAUGE_C * (1 - v.score / 100) * 100) / 100));
+    elGaugeProgress.setAttribute('data-pct', String(v.score));
+    elGaugeWrap.setAttribute('aria-label', '기본 완성도 ' + v.score + '점');
+    elGaugeCount.textContent = v.done + '/' + CORE_TOTAL;
+    elDoneChip.textContent = v.done + '/' + CORE_TOTAL;
+    elRemainChip.textContent = v.missing + '개';
+    elCoreRemainChip.textContent = v.coreMissing + '개';
+
+    elCtaMessage.textContent = ctaMessage(v);
+    renderTop3(v);
+
+    if (v.done === v.total) elHeroNote.textContent = '모든 항목을 확인했어요. 빠진 항목이 없어요.';
+    else if (v.done === 0) elHeroNote.textContent = '항목을 하나씩 확인하면 점수가 올라가요.';
+    else elHeroNote.textContent = '아직 확인하지 않은 항목이 ' + v.missing + '개 있어요.';
+
+    if (!elManualCopy.hidden) elManualCopy.hidden = true;
+  }
+
+  function renderAll() {
+    clearNode(elChecklist);
+    itemRefs = {};
+    renderChecklist();
+    updateAll();
+  }
+
+  // ---------- 프리셋 선택 (체크 상태는 유지, 예시·우선 팁만 변경) ----------
+  elPresetGrid.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-preset]') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-preset');
+    if (!presetExists(id)) return;
+    if (state.preset === id) return;
+    state.preset = id;
+    save();
+    updateAll();
+    showToast(presetById(id).name + ' 기준으로 바꿨어요');
+  });
+
+  // ---------- 체크 토글 (16항목) ----------
+  elChecklist.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button.item') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-item-id');
+    if (!ITEM_BY_ID[id]) return;
+    if (state.checked[id]) delete state.checked[id];
+    else state.checked[id] = true;
+    save();
+    applyItemVisual(btn, !!state.checked[id], !!state.checked[id]);
+    updateAll();
+  });
+
+  // ---------- 전체 / 미완료 필터 ----------
+  elBtnFilterAll.addEventListener('click', function () {
+    if (state.filter === 'all') return;
+    state.filter = 'all';
+    updateAll();
+  });
+  elBtnFilterMissing.addEventListener('click', function () {
+    if (state.filter === 'missing') return;
+    state.filter = 'missing';
+    updateAll();
+  });
+
+  // ---------- 체크리스트 요약 복사 (Clipboard API → execCommand → 텍스트 선택) ----------
+  function buildSummary() {
+    var v = computeScore();
+    var preset = v.preset;
+    var lines = [];
+    lines.push('[매장 지도·플레이스 점검 결과]');
+    lines.push('업종: ' + preset.name + ' · 핵심 항목 ' + preset.priority.length + '개 우선 점검');
+    lines.push('점수: ' + v.score + '점 / 100점 (' + v.gradeLabel + ')');
+    lines.push('확인: ' + v.done + '/' + CORE_TOTAL + ' · 누락 ' + v.missing + '개 (핵심 누락 ' + v.coreMissing + '개)');
+    CATEGORIES.forEach(function (cat) {
+      var done = 0;
+      cat.items.forEach(function (it) { if (state.checked[it.id]) done++; });
+      lines.push('');
+      lines.push(cat.num + ' ' + cat.title + ' — ' + done + '/' + cat.items.length);
+      cat.items.forEach(function (it) {
+        var on = !!state.checked[it.id];
+        lines.push((on ? '[v] ' : '[ ] ') + it.text + (isPriority(preset, it.id) ? ' (핵심)' : ''));
+      });
+    });
+    lines.push('');
+    lines.push('이번 달 우선 정비 TOP 3:');
+    if (v.top3.length) {
+      v.top3.forEach(function (t, i) { lines.push((i + 1) + '. [' + t.catTitle + '] ' + t.text); });
+    } else {
+      lines.push('- 없음 — 모든 항목을 확인했어요');
+    }
+    lines.push('');
+    lines.push('※ 매장 정보의 기본 완성도 자가 점검 결과이며, 상위 노출이나 매출을 보장하지 않아요.');
+    return lines.join('\n');
+  }
+
+  function execCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showManualCopy(text) {
+    elManualCopy.hidden = false;
+    elManualText.value = text;
+    try {
+      elManualText.focus();
+      elManualText.select();
+      elManualText.setSelectionRange(0, text.length);
+    } catch (e) { /* 선택 실패해도 칸은 보여 준다 */ }
+  }
+
+  function copySummary() {
+    var text = buildSummary();
+    function done(ok) { showToast(ok ? '점검 요약을 복사했어요' : '자동 복사가 안 돼요. 아래 칸의 글자를 길게 눌러 복사해 주세요'); }
+    function fallback() {
+      if (execCopy(text)) done(true);
+      else { showManualCopy(text); done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+        return;
+      } catch (e) { /* 아래 폴백으로 */ }
+    }
+    fallback();
+  }
+
+  elBtnCopySummary.addEventListener('click', function () { copySummary(); });
+  elBtnCloseManual.addEventListener('click', function () {
+    elManualCopy.hidden = true;
+    showToast('복사 칸을 닫았어요');
+  });
+
+  // ---------- 초기화 확인 시트 ----------
+  elBtnResetData.addEventListener('click', function () {
+    elConfirmModal.hidden = false;
+    sheetOpenedAt = Date.now();
+  });
+  elBtnCancelReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    elConfirmModal.hidden = true;
+  });
+  elConfirmModal.addEventListener('click', function (ev) {
+    if (ev.target === elConfirmModal && backdropAllowed()) elConfirmModal.hidden = true;
+  });
+  elBtnConfirmReset.addEventListener('click', function (ev) {
+    if (ev.detail > 1) return;
+    state = defaultState();
+    save();
+    elConfirmModal.hidden = true;
+    renderAll();
+    showToast('점검 내용을 모두 초기화했어요');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (!elConfirmModal.hidden) elConfirmModal.hidden = true;
+  });
+
+  // ---------- 시작 ----------
+  renderAll();
+})();
+</script>
+<script src="https://waffleweb.co/sdk.js" async></script>
+</body>
+</html>
