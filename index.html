@@ -149,6 +149,14 @@
   @media (prefers-color-scheme: dark){
     .app-card, .note, .store-cta{ border-color:rgba(255,255,255,.06); }
   }
+  /* 🔵 해외 영문 디지털 상품 — Global Digital Pack · $12 (Gumroad) */
+  .gumroad-cta{ position:relative; overflow:hidden; background:#0A1C3C; border-color:rgba(255,255,255,.08); }
+  .gumroad-cta::after{ content:""; position:absolute; width:220px; height:220px; right:-70px; top:-90px; border-radius:50%; background:radial-gradient(circle, rgba(49,130,246,.55) 0%, rgba(49,130,246,0) 70%); pointer-events:none; }
+  .gumroad-cta .store-cta-text{ position:relative; z-index:1; }
+  .gumroad-cta .store-cta-title{ color:#FFFFFF; }
+  .gumroad-cta .store-cta-sub{ color:#C9D8F2; }
+  .gumroad-cta .store-cta-go{ position:relative; z-index:1; background:#3182F6; color:#FFFFFF; }
+  .gumroad-kicker{ display:inline-block; margin-bottom:7px; font-size:.72rem; font-weight:800; letter-spacing:.04em; color:#BFD9FF; background:rgba(49,130,246,.22); border:1px solid rgba(90,162,255,.5); padding:2px 9px; border-radius:999px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -292,6 +300,15 @@
         <span class="store-cta-sub">시장조사·경쟁분석 · B2B 사업계획서 · 상세페이지 · 업무 자동화 · 포털 지도 관리 · 정부지원 사업계획서 첨삭 · FAQ AI 챗봇 · B2B 뉴스레터·SEO</span>
       </span>
       <span class="store-cta-go" aria-hidden="true">보기 →</span>
+    </a>
+
+    <a class="store-cta gumroad-cta" href="https://hwangmind.gumroad.com/l/vitizy" target="_blank" rel="noopener" data-testid="hub-gumroad">
+      <span class="store-cta-text">
+        <span class="gumroad-kicker">GLOBAL DIGITAL PACK · $12</span>
+        <span class="store-cta-title">해외 1호 영문 FAQ 100선 ($12)</span>
+        <span class="store-cta-sub">100 Ready-to-Use FAQ &amp; Auto-Reply Templates — 5개 업종 × 20문항 · PDF + CSV · Human Handoff Y/N 태그. Gumroad에서 즉시 다운로드.</span>
+      </span>
+      <span class="store-cta-go" aria-hidden="true">Gumroad →</span>
     </a>
   </main>
 
