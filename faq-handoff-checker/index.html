@@ -154,6 +154,9 @@
   .cta-btn{ position:relative; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--blue); color:#fff; text-decoration:none; font-size:17px; font-weight:800; letter-spacing:-0.02em; padding:17px 26px; border-radius:18px; white-space:nowrap; box-shadow:0 12px 24px rgba(49,130,246,.35); transition:background .15s, transform .05s; }
   .cta-btn:hover{ background:#2A78EC; }
   .cta-btn:active{ transform:translateY(1px); }
+  .cta-actions{ position:relative; flex:0 0 auto; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .cta-btn-2{ background:rgba(49,130,246,.18); border:1.5px solid rgba(122,178,255,.7); color:#EAF2FF; box-shadow:none; font-size:15.5px; padding:15px 22px; }
+  .cta-btn-2:hover{ background:rgba(49,130,246,.32); }
 
   /* ---------- footer ---------- */
   .foot{ margin-top:24px; text-align:center; padding:0 8px; }
@@ -187,6 +190,7 @@
     .v-h{ font-size:20px; }
     .tpl{ font-size:15px; padding:9px 13px 13px; }
     .cta{ border-radius:24px; padding:24px 20px; }
+    .cta-actions{ width:100%; }
     .cta-btn{ width:100%; padding:16px 18px; }
   }
   @media (max-width: 380px){
@@ -260,7 +264,10 @@
       <h2>100 ready-to-use FAQ &amp; auto-reply templates for small businesses</h2>
       <p>5 industries × 20 questions · PDF + CSV · every answer tagged Human Handoff Y / N. Swap the [brackets] and send.</p>
     </div>
-    <a class="cta-btn" href="https://hwangmind.gumroad.com/l/vitizy" target="_blank" rel="noopener" data-testid="cta-gumroad">Get all 100 templates · $12 →</a>
+    <div class="cta-actions">
+      <a class="cta-btn" href="https://hwangmind.gumroad.com/l/vitizy" target="_blank" rel="noopener" data-testid="cta-gumroad">Get all 100 templates · $12 →</a>
+      <a class="cta-btn cta-btn-2" href="https://hwangmind.gumroad.com/l/dhouzc" target="_blank" rel="noopener" data-testid="cta-gumroad-2">Starter Checklist · $15 →</a>
+    </div>
   </section>
 
   <footer class="foot">
