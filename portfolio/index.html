@@ -220,6 +220,25 @@
   @media (hover:hover){ .gumroad-card:hover .gumroad-go{ filter:brightness(1.08); } }
   .gumroad-stack{ display:grid; gap:14px; }
 
+  /* 🆕 크몽 #1007109 — 2027 사업계획서·제안서·견적 실전 템플릿 팩 */
+  .tpl-banner{ display:flex; flex-direction:column; gap:16px; margin-top:14px; padding:22px 20px 20px; border-radius:22px; background:var(--accent-weak); border:1.5px solid rgba(49,130,246,.22); text-decoration:none; color:var(--text); -webkit-tap-highlight-color:transparent; transition:transform .12s ease; }
+  .tpl-banner:active{ transform:scale(.99); }
+  .tpl-banner:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+  @media (min-width:760px){ .tpl-banner{ flex-direction:row; align-items:center; gap:24px; padding:26px 28px; margin-top:16px; } }
+  .tpl-copy{ flex:1 1 auto; min-width:0; }
+  .tpl-kicker{ display:inline-block; font-size:.74rem; font-weight:800; letter-spacing:.03em; color:var(--accent-strong); background:var(--card); border:1px solid rgba(49,130,246,.28); padding:3px 10px; border-radius:999px; line-height:1.45; }
+  .tpl-title{ display:block; margin:10px 0 0; font-size:1.22rem; line-height:1.38; letter-spacing:-.02em; font-weight:800; color:var(--text); }
+  .tpl-desc{ display:block; margin:8px 0 0; font-size:.93rem; line-height:1.6; color:var(--text-2); }
+  .tpl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .tpl-chips span{ font-size:.78rem; font-weight:800; color:var(--accent-strong); background:rgba(49,130,246,.12); border:1px solid rgba(49,130,246,.22); border-radius:999px; padding:4px 10px; line-height:1.4; }
+  .tpl-go{ flex:0 0 auto; align-self:flex-start; }
+  @media (min-width:760px){ .tpl-go{ align-self:center; } }
+  @media (prefers-color-scheme: dark){
+    .tpl-banner{ border-color:rgba(75,147,255,.35); }
+    .tpl-kicker{ background:rgba(49,130,246,.18); border-color:rgba(75,147,255,.45); }
+    .tpl-chips span{ background:rgba(49,130,246,.18); border-color:rgba(75,147,255,.4); }
+  }
+
   /* 무료 진단 */
   .diag-card{ background:var(--card); border:1px solid var(--card-line); border-radius:24px; box-shadow:var(--shadow); padding:24px 18px 20px; }
   @media (min-width:760px){ .diag-card{ padding:36px 36px 30px; } }
@@ -441,6 +460,17 @@
         </article>
 
       </div>
+
+      <!-- 🆕 #1007109 — 2027 사업계획서·제안서·견적 실전 템플릿 팩 -->
+      <a class="tpl-banner" href="https://kmong.com/gig/1007109" target="_blank" rel="noopener noreferrer" data-testid="portfolio-kmong-1007109">
+        <span class="tpl-copy">
+          <span class="tpl-kicker">NEW · 크몽 판매 시작 · 29,000원~</span>
+          <span class="tpl-title">2027 사업계획서·제안서·견적 실전 템플릿 팩</span>
+          <span class="tpl-desc">정부지원 사업계획서 PSST 프롬프트 30선 + B2B 제안서 표준 목차 12섹션 + 견적서·과업범위서(SOW) 템플릿 5종 + 계약 전 체크리스트 33항목을 PDF 28쪽과 마크다운 원본 4종으로. 크몽 안전결제로 바로 받아보세요.</span>
+          <span class="tpl-chips"><span>PDF 28쪽</span><span>마크다운 원본 4종</span><span>프롬프트 30선</span><span>템플릿 5종</span><span>체크리스트 33항목</span></span>
+        </span>
+        <span class="btn btn-solid tpl-go" aria-hidden="true">크몽에서 보기 →</span>
+      </a>
     </section>
 
     <!-- 3. 자체 제작 샘플 4종 -->
