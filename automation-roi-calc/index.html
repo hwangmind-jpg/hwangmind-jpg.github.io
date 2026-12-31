@@ -310,6 +310,17 @@
   .cta-item.is-rec .cta-sub{ color:var(--accent-strong); }
   .cta-tag{ background:var(--card); color:var(--text-2); border:1px solid var(--line); }
   .cta-item.is-rec .cta-tag{ background:var(--warn); color:#231600; border:0; }
+  /* 🆕 크몽 #1023703 — 월간 점검 리포트: 챗봇/지도 라이트 구독 (매달 반복) */
+  .sub-banner{ display:block; margin-top:14px; padding:18px 16px 16px; border-radius:22px; background:var(--card); border:1.5px solid var(--accent); box-shadow:var(--shadow); text-decoration:none; color:var(--text); -webkit-tap-highlight-color:transparent; transition:transform .12s ease; }
+  .sub-banner:active{ transform:scale(.99); }
+  .sub-banner:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .sub-kicker{ display:inline-block; font-size:.72rem; font-weight:800; color:#FFFFFF; background:#1B64DA; padding:3px 9px; border-radius:999px; line-height:1.5; }
+  .sub-title{ display:block; margin:9px 0 0; font-size:1.04rem; font-weight:800; letter-spacing:-.02em; line-height:1.4; color:var(--text); }
+  .sub-desc{ display:block; margin:6px 0 0; font-size:.86rem; color:var(--text-2); line-height:1.55; }
+  .sub-go{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:50px; margin-top:12px; border-radius:14px; background:var(--btn-bg); color:#FFFFFF; font-size:1.02rem; font-weight:800; text-align:center; padding:0 12px; }
+  @media (prefers-color-scheme: dark){
+    .sub-banner{ border-color:rgba(75,147,255,.55); }
+  }
 </style>
 </head>
 <body>
@@ -496,6 +507,13 @@
     <p class="cta-note">도입 기준가 49,000원(1순위 추천 상품의 스타터 시작가)으로 회수 기간을 계산했어요. 견적은 업무 범위에 따라 달라질 수 있어요.</p>
     <button class="btn btn-outline btn-block" id="btnCopySummaryCta" data-testid="btn-copy-summary-cta" type="button">진단 요약 복사</button>
   </section>
+
+  <a class="sub-banner" href="https://kmong.com/gig/1023703" target="_blank" rel="noopener noreferrer" data-testid="sub-kmong-1023703">
+    <span class="sub-kicker">MONTHLY · 크몽 99,000원~</span>
+    <span class="sub-title">이미 만든 챗봇·자동화, 매달 점검받기 — 월간 점검 리포트</span>
+    <span class="sub-desc">챗봇 답변 누락·링크 오류·바뀐 가격이 그대로 남아 있지 않은지 매달 1회 점검합니다. 점검표 10항목 월간 리포트 · 업데이트 초안 2건 · 이상 알림 1회. 라이트 99,000원 / 스탠다드 190,000원 / 플러스 290,000원 · 30일 단위 매월 재주문.</span>
+    <span class="sub-go">크몽에서 보기 →</span>
+  </a>
 
   <p class="disclaimer">이 계산기는 반복 업무 자동화·챗봇 도입 검토를 돕는 무료 참고 도구예요. 단순 추정치 · 실제 절감률은 업무 환경에 따라 다릅니다. 입력한 값은 이 기기에만 저장돼요.</p>
 
